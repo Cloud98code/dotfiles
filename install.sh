@@ -8,7 +8,7 @@
 # Running the script again is safe: links that are already correct are skipped.
 #
 # Usage: ./install.sh [--no-apply]
-#   --no-apply   only create the links; don't switch theme or reload Hyprland
+#   --no-apply   skip switching the theme and reloading Hyprland
 
 set -euo pipefail
 
@@ -45,6 +45,26 @@ link() {
 for entry in "${LINKS[@]}"; do
   link "${entry%%:*}" "${entry#*:}"
 done
+
+# Bar clock: "Mon Dec 28 18:31". shell.json also holds machine-specific bar
+# widgets, so it isn't symlinked; only the clock format is patched in place.
+SHELL_JSON="$HOME/.config/omarchy/shell.json"
+CLOCK_FORMAT="ddd MMM d HH:mm"
+if [[ -f $SHELL_JSON ]] && command -v jq >/dev/null; then
+  current="$(jq -r '[.bar.layout[][]? | select(.id == "omarchy.clock") | .format][0] // empty' "$SHELL_JSON")"
+  if [[ $current != "$CLOCK_FORMAT" ]]; then
+    tmp="$(mktemp)"
+    jq --arg f "$CLOCK_FORMAT" '(.bar.layout[][]? | select(.id == "omarchy.clock")).format = $f' "$SHELL_JSON" >"$tmp"
+    cat "$tmp" >"$SHELL_JSON" && rm "$tmp"
+    echo "set     bar clock format to \"$CLOCK_FORMAT\""
+  else
+    echo "ok      bar clock format"
+  fi
+fi
+
+# No idle screensaver (the screen still locks after the idle.lock timeout).
+omarchy-toggle screensaver-off on
+echo "ok      idle screensaver disabled"
 
 [[ ${1:-} == "--no-apply" ]] && exit 0
 

@@ -23,13 +23,16 @@ The script:
 1. Symlinks each managed file (listed below) into `~/.config`. Any existing
    file it would replace is first moved to
    `~/.local/state/dotfiles-backup/<timestamp>/`.
-2. Runs `omarchy theme set black-metal-marduk`, which renders the palette into
+2. Sets the bar clock to `Mon Dec 28 18:31` (patches only that key in
+   `~/.config/omarchy/shell.json`) and turns off the idle screensaver. The
+   screen still locks after the `idle.lock` timeout.
+3. Runs `omarchy theme set black-metal-marduk`, which renders the palette into
    every app Omarchy themes.
-3. Reloads Hyprland and prints any config errors.
+4. Reloads Hyprland and prints any config errors.
 
 Open Neovim once afterwards so it can download `base16-nvim`.
 
-`./install.sh --no-apply` only creates the links. You can run the script
+`./install.sh --no-apply` skips steps 3 and 4. You can run the script
 again at any time; links that are already correct are skipped.
 
 Because everything is a symlink, editing a file in this repo, or running
@@ -72,8 +75,9 @@ shell-bar configs from `colors.toml`, using the templates in
   `/usr/share/omarchy/default/themed/shell.toml.tpl`.
 - **`icons.theme`**: `HighContrast`, monochrome line icons that ship with
   GTK. Icons it doesn't cover fall back to Adwaita.
-- **`backgrounds/`**: four public-domain photos (Ansel Adams, NASA) converted
-  to grayscale and toned down. Sources and the ImageMagick command are in
+- **`backgrounds/`**: six high-resolution photos (mountains, Saturn, industry)
+  converted to grayscale and downscaled to 4K from 5-8K originals, so they
+  stay sharp. Sources and the ImageMagick command are in
   `backgrounds/CREDITS.md`. Cycle through them with `omarchy theme bg next`.
 
 ### `hypr/looknfeel.lua` — window manager
@@ -89,7 +93,10 @@ Loaded after Omarchy's defaults, so these settings win:
   and gradients.
 - Window opacity is `1` when focused and `0.97` when not (Omarchy's default is
   `0.985 / 0.96`). Change it to `"1 1"` for no transparency at all.
-- The scrolling layout and 1px gaps are kept from the previous config.
+- No gaps (`gaps_in = gaps_out = 0`) and `scrolling.column_width = 0.5`, so
+  tiled windows always fill the screen and the wallpaper never shows between
+  or beside them. Omarchy's default width of `0.49` leaves a strip at the
+  sides when two windows share a workspace.
 
 This file replaces `~/.config/hypr/looknfeel.lua` entirely. Hardware-specific
 files (`monitors.lua`, `input.lua`, `bindings.lua`, ...) are not managed here.

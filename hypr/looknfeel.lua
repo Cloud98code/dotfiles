@@ -10,13 +10,22 @@
 hl.config({
   -- https://wiki.hypr.land/Configuring/Basics/Variables/#general
   general = {
-    -- Near-zero gaps: windows sit edge to edge, separated only by borders.
-    gaps_in = 1,
-    gaps_out = 1,
+    -- No gaps: windows fill the whole screen edge to edge, separated only by
+    -- their borders. The wallpaper is never visible behind tiled windows.
+    gaps_in = 0,
+    gaps_out = 0,
     border_size = 2,
 
     -- Niri-like side-scrolling layout.
     layout = "scrolling",
+  },
+
+  -- https://wiki.hypr.land/Configuring/Layouts/Scrolling-Layout/
+  scrolling = {
+    -- Omarchy uses 0.49, so two columns cover only 98% of the screen and
+    -- leave a strip of wallpaper at the sides. 0.5 makes two columns fill it.
+    -- (A single column always goes full width: fullscreen_on_one_column.)
+    column_width = 0.5,
   },
 
   -- https://wiki.hypr.land/Configuring/Basics/Variables/#decoration
