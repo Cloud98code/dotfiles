@@ -1,0 +1,34 @@
+# The color palette: the single source of truth for every color in this repo.
+#
+# Change a value here, run ./generate.sh, and every themed file is rewritten
+# from the templates in templates/. Templates refer to these names as
+# {{ name }} (#rrggbb), {{ name_strip }} (rrggbb), {{ name_rgb }} (r,g,b) or
+# {{ name_ansi }} (r;g;b).
+#
+# Format: one `name = "#rrggbb"` per line. generate.sh reads only those lines,
+# so keep each assignment on its own line.
+
+# base16 "Black Metal (Burzum)" by metalelf0
+# https://github.com/metalelf0/base16-black-metal-scheme/blob/master/black-metal-burzum.yaml
+base00 = "#000000" # background
+base01 = "#121212" # dark surfaces: panels, cursor line
+base02 = "#222222" # inactive window borders
+base03 = "#333333" # whitespace markers, end-of-buffer ~
+base04 = "#999999" # dim foreground
+base05 = "#c1c1c1" # foreground, active window border
+base06 = "#999999" # light foreground
+base07 = "#c1c1c1" # bright foreground
+base08 = "#5f8787" # ANSI red: variables, errors (the only tint)
+base09 = "#aaaaaa" # numbers, constants
+base0A = "#99bbaa" # ANSI yellow: types, search
+base0B = "#ddeecc" # ANSI green: strings, directories
+base0C = "#aaaaaa" # ANSI cyan: escapes, regex
+base0D = "#888888" # ANSI blue: functions (Neovim uses base05 instead)
+base0E = "#999999" # ANSI magenta: keywords
+base0F = "#444444" # deprecated code
+
+# Legibility overrides. On pure black, base03 and base02 are too faint for
+# text and selections you read all the time.
+dim = "#707070"         # replaces base03: comments, ANSI bright black, hints
+selection = "#3a3a3a"   # replaces base02: selection background
+punctuation = "#888888" # replaces base0F: , . ; in Neovim

@@ -1,30 +1,49 @@
 #!/usr/bin/env bash
 #
-# Install these dotfiles on an Omarchy machine.
+# Install these dotfiles.
 #
-# Each entry in LINKS below is symlinked from this repo into $HOME, so editing
-# a file here (or `git pull`) changes the live config. Anything that would be
+# The repo has layers:
+#   common/    portable: Neovim, prompt, eza, bash colors, wallpapers
+#   omarchy/   Omarchy only: theme, window look on top of Omarchy's defaults
+#
+# common/ is always installed; omarchy/ only when Omarchy is detected. A layer
+# for plain Hyprland (Arch, CachyOS) is planned; until then, other systems get
+# common/ only.
+#
+# Every managed file is symlinked from the repo into $HOME, so editing a file
+# here (or `git pull`) changes the live config. Anything that would be
 # replaced is first moved to ~/.local/state/dotfiles-backup/<timestamp>/.
 # Running the script again is safe: links that are already correct are skipped.
 #
 # Usage: ./install.sh [--no-apply]
-#   --no-apply   skip switching the theme and reloading Hyprland
+#   --no-apply   skip switching the Omarchy theme and reloading Hyprland
 
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 THEME="black-metal-burzum"
 BACKUP="$HOME/.local/state/dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+APPLY=true
+[[ ${1:-} == "--no-apply" ]] && APPLY=false
+
+if [[ -d ${OMARCHY_PATH:-/usr/share/omarchy} ]] && command -v omarchy >/dev/null; then
+  SYSTEM=omarchy
+else
+  SYSTEM=other
+fi
 
 # repo path -> target path (relative to $HOME)
-LINKS=(
-  "omarchy/themes/$THEME:.config/omarchy/themes/$THEME"
-  "hypr/looknfeel.lua:.config/hypr/looknfeel.lua"
-  "nvim/plugin/colorscheme.lua:.config/nvim/plugin/colorscheme.lua"
-  "eza/theme.yml:.config/eza/theme.yml"
-  "bash/ls-colors.sh:.config/bash/ls-colors.sh"
-  "bash/inputrc:.inputrc"
-  "starship/starship.toml:.config/starship.toml"
+COMMON_LINKS=(
+  "common/nvim/plugin/colorscheme.lua:.config/nvim/plugin/colorscheme.lua"
+  "common/eza/theme.yml:.config/eza/theme.yml"
+  "common/bash/ls-colors.sh:.config/bash/ls-colors.sh"
+  "common/bash/inputrc:.inputrc"
+  "common/starship/starship.toml:.config/starship.toml"
+)
+OMARCHY_LINKS=(
+  "omarchy/theme:.config/omarchy/themes/$THEME"
+  "common/wallpapers:.config/omarchy/backgrounds/$THEME"
+  "omarchy/hypr/looknfeel.lua:.config/hypr/looknfeel.lua"
 )
 
 link() {
@@ -46,7 +65,51 @@ link() {
   echo "link    ~/$2"
 }
 
-for entry in "${LINKS[@]}"; do
+echo "system: $SYSTEM"
+
+# --- common ------------------------------------------------------------------
+
+for entry in "${COMMON_LINKS[@]}"; do
+  link "${entry%%:*}" "${entry#*:}"
+done
+
+# Load LS_COLORS (colored tab completion) from ~/.bashrc. Readline reads
+# LS_COLORS only once, when it starts, so the line must run before anything
+# that starts readline. On Omarchy that is its rc, so the line goes right
+# above `source "$OMARCHY_PATH/default/bash/rc"`; elsewhere it is appended.
+# Any copy of the line in the wrong place is moved; the rest is left alone.
+BASHRC="$HOME/.bashrc"
+BASHRC_LINE='[[ -r ~/.config/bash/ls-colors.sh ]] && source ~/.config/bash/ls-colors.sh'
+BASHRC_COMMENT='# dotfiles: file colors for tab completion (must come before the Omarchy rc)'
+OMARCHY_RC_LINE='source "$OMARCHY_PATH/default/bash/rc"'
+touch "$BASHRC"
+if grep -qxF "$OMARCHY_RC_LINE" "$BASHRC"; then
+  [[ $(grep -B1 -xF "$OMARCHY_RC_LINE" "$BASHRC" | head -1) == "$BASHRC_LINE" ]] && in_place=yes || in_place=no
+else
+  grep -qxF "$BASHRC_LINE" "$BASHRC" && in_place=yes || in_place=no
+fi
+if [[ $in_place == yes ]]; then
+  echo "ok      ~/.bashrc loads ls-colors.sh"
+else
+  tmp="$(mktemp)"
+  grep -vxF -e "$BASHRC_LINE" -e "$BASHRC_COMMENT" -e '# dotfiles: file colors for tab completion' "$BASHRC" |
+    awk -v rc="$OMARCHY_RC_LINE" -v line="$BASHRC_LINE" -v comment="$BASHRC_COMMENT" '
+      $0 == rc && !done { print comment; print line; done = 1 }
+      { print }
+      END { if (!done) { print ""; print comment; print line } }
+    ' >"$tmp"
+  cat "$tmp" >"$BASHRC" && rm "$tmp"
+  echo "set     ~/.bashrc loads ls-colors.sh"
+fi
+
+# --- omarchy -----------------------------------------------------------------
+
+if [[ $SYSTEM != omarchy ]]; then
+  echo "Omarchy not found: installed common/ only (the plain-Hyprland layer is not written yet)."
+  exit 0
+fi
+
+for entry in "${OMARCHY_LINKS[@]}"; do
   link "${entry%%:*}" "${entry#*:}"
 done
 
@@ -66,48 +129,28 @@ if [[ -f $SHELL_JSON ]] && command -v jq >/dev/null; then
   fi
 fi
 
-# Load LS_COLORS (colored tab completion) from ~/.bashrc. It must be set
-# before Omarchy's rc is sourced: that rc starts readline, and readline reads
-# LS_COLORS only once, at startup. So the line goes right above
-# `source "$OMARCHY_PATH/default/bash/rc"` (or at the end if that line is
-# missing). Any copy of the line elsewhere is moved; the rest is left alone.
-BASHRC="$HOME/.bashrc"
-BASHRC_LINE='[[ -r ~/.config/bash/ls-colors.sh ]] && source ~/.config/bash/ls-colors.sh'
-BASHRC_COMMENT='# dotfiles: file colors for tab completion (must come before the Omarchy rc)'
-OMARCHY_RC_LINE='source "$OMARCHY_PATH/default/bash/rc"'
-touch "$BASHRC"
-expected="$(grep -B1 -xF "$OMARCHY_RC_LINE" "$BASHRC" | head -1)"
-if [[ $expected == "$BASHRC_LINE" ]]; then
-  echo "ok      ~/.bashrc loads ls-colors.sh before the Omarchy rc"
-else
-  tmp="$(mktemp)"
-  grep -vxF -e "$BASHRC_LINE" -e "$BASHRC_COMMENT" -e '# dotfiles: file colors for tab completion' "$BASHRC" |
-    awk -v rc="$OMARCHY_RC_LINE" -v line="$BASHRC_LINE" -v comment="$BASHRC_COMMENT" '
-      $0 == rc && !done { print comment; print line; done = 1 }
-      { print }
-      END { if (!done) { print ""; print comment; print line } }
-    ' >"$tmp"
-  cat "$tmp" >"$BASHRC" && rm "$tmp"
-  echo "set     ~/.bashrc loads ls-colors.sh before the Omarchy rc"
-fi
-
 # No idle screensaver (the screen still locks after the idle.lock timeout).
 omarchy-toggle screensaver-off on
 echo "ok      idle screensaver disabled"
 
-[[ ${1:-} == "--no-apply" ]] && exit 0
+if $APPLY; then
+  # Applying a theme picks a wallpaper; keep the current one if it's ours.
+  background="$(basename "$(readlink "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)")"
 
-# Render the theme into every themed app (terminals, bar, btop, borders...).
-omarchy theme set "$THEME"
+  # Copy the theme into place. Omarchy uses the finished files shipped in
+  # omarchy/theme/ as-is and only generates files for apps they don't cover.
+  omarchy theme set "$THEME"
 
-# Pick up looknfeel.lua and report any config errors.
-if command -v hyprctl >/dev/null && [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-  hyprctl reload >/dev/null
-  errors="$(hyprctl configerrors)"
-  if [[ -n $errors && $errors != "no errors" ]]; then
-    echo "Hyprland config errors:"
-    echo "$errors"
+  if [[ -n $background && -f $HOME/.config/omarchy/backgrounds/$THEME/$background ]]; then
+    omarchy theme bg set "$HOME/.config/omarchy/backgrounds/$THEME/$background" >/dev/null 2>&1 || true
+  fi
+
+  if command -v hyprctl >/dev/null && [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    hyprctl reload >/dev/null
   fi
 fi
 
-echo "Done. Restart Neovim to load the colorscheme (first start installs base16-nvim)."
+echo
+"$REPO/check.sh" || true
+echo
+echo "Open Neovim once to download base16-nvim; open a new terminal for the prompt and completion colors."
