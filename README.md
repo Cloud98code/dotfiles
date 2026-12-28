@@ -6,8 +6,9 @@ Antwerp's 19th-century railway station. Text and syntax colors follow the
 base16 **Black Metal (Burzum)** palette by
 [metalelf0](https://github.com/metalelf0/base16-black-metal-scheme).
 
-It only changes how things look. Apps, keybindings, the launcher and the
-file manager are left alone.
+Apart from the Neovim config, which is complete (plugins, keymaps, LSP), it
+only changes how things look. Apps, keybindings, the launcher and the file
+manager are left alone.
 
 ## Install
 
@@ -36,7 +37,7 @@ What it does:
    keeping the current wallpaper, and reloads Hyprland.
 4. Runs `./check.sh` and prints the result.
 
-Open Neovim once afterwards so it can download `base16-nvim`, and open a new
+Open Neovim once afterwards so it can download its plugins, and open a new
 terminal for the prompt and completion colors.
 
 `./install.sh --no-apply` skips applying the theme and reloading Hyprland.
@@ -87,6 +88,9 @@ dotfiles/
 │
 ├── common/                      portable: any distro
 │   ├── nvim/plugin/colorscheme.lua   (generated) -> ~/.config/nvim/plugin/colorscheme.lua
+│   ├── nvim/plugin/editor.lua                    -> ~/.config/nvim/plugin/editor.lua
+│   ├── nvim/plugin/render-markdown.lua           -> ~/.config/nvim/plugin/render-markdown.lua
+│   ├── nvim/nvim-pack-lock.json                  -> ~/.config/nvim/nvim-pack-lock.json
 │   ├── eza/theme.yml                 (generated) -> ~/.config/eza/theme.yml
 │   ├── bash/ls-colors.sh             (generated) -> ~/.config/bash/ls-colors.sh
 │   ├── bash/inputrc                              -> ~/.inputrc
@@ -110,23 +114,60 @@ theme's extra wallpapers.
 
 ## Common layer
 
-### Neovim — `common/nvim/plugin/colorscheme.lua`
+### Neovim — `common/nvim/`
 
-Neovim loads files in `~/.config/nvim/plugin/` automatically after
-`init.lua`, so this works with any `init.lua` and doesn't touch it. It:
+The whole Neovim config. There is no `init.lua`: Neovim sources every file in
+`~/.config/nvim/plugin/` at startup, in alphabetical order, so the config is
+three drop-in files. `install.sh` moves an existing `~/.config/nvim/init.lua`
+(Omarchy ships LazyVim's) to the backup, since it would load on top of them.
 
-- installs [RRethy/base16-nvim](https://github.com/RRethy/base16-nvim) with
-  the built-in `vim.pack` (Neovim 0.12+), and applies the palette to the
-  editor, Treesitter, LSP, diagnostics and Telescope;
+Plugins are installed with the built-in `vim.pack` (Neovim 0.12+) into
+`~/.local/share/nvim/site/pack/core/opt/`. `nvim-pack-lock.json` pins their
+versions, so another machine gets the same ones; `:lua vim.pack.update()`
+updates them and rewrites the lock file in the repo through the symlink.
+
+#### `plugin/colorscheme.lua` (generated)
+
+Runs first. It:
+
+- installs [RRethy/base16-nvim](https://github.com/RRethy/base16-nvim) and
+  applies the palette to the editor, Treesitter, LSP, diagnostics and
+  Telescope;
 - makes faint text readable: comments, unused variables and inlay hints use
   `dim` (italic for comments), punctuation (`,` `.` `;`) uses `punctuation`,
   and the visual selection uses `selection`;
 - shows function names in the foreground grey instead of the darker base0D:
   bold where a function is defined, regular where it's called;
 - sets `winborder = "single"`, which gives LSP hovers, diagnostics, oil
-  floats and other floating windows square borders;
-- switches Telescope to square border characters, without changing any other
-  Telescope option.
+  floats and other floating windows square borders.
+
+#### `plugin/editor.lua`
+
+Options, plugins, keymaps and LSP (`<leader>` is Space):
+
+- [Telescope](https://github.com/nvim-telescope/telescope.nvim) with
+  fzf-native and square borders: `<leader>f` files, `g` grep, `*` grep the
+  word under the cursor, `b` buffers, `o` recent files, `/` search in file,
+  `s`/`S` symbols in file/project, `d` diagnostics, `h` help, `r` resume;
+- [oil.nvim](https://github.com/stevearc/oil.nvim): `-` opens the parent
+  directory, `<leader>e` the project root in a float;
+- [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
+  (`main` branch) for highlighting and indentation, with parsers for Go, C,
+  C++, Lua, Vim, Markdown, Bash, JSON, YAML, Make and CMake;
+- LSP with [nvim-lspconfig](https://github.com/neovim/nvim-lspconfig) for
+  `gopls` and `clangd`, built-in completion, and organize imports + format
+  on save for Go;
+- `<Esc>` clears the search highlight and closes floating windows,
+  `<leader>q` opens the quickfix list.
+
+#### `plugin/render-markdown.lua`
+
+Installs [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)
+and renders Markdown in the buffer: headings, code blocks, tables, lists,
+checkboxes and callouts. The line under the cursor shows the raw text so it
+can be edited, and `:RenderMarkdown toggle` turns rendering off and on. It's
+pure Lua (no npm) and uses the Treesitter `markdown` and `markdown_inline`
+parsers that `editor.lua` installs.
 
 ### `ls` — `common/eza/theme.yml`
 
@@ -267,7 +308,8 @@ rm ~/.config/omarchy/themes/black-metal-burzum \
 Everywhere:
 
 ```sh
-rm ~/.config/nvim/plugin/colorscheme.lua ~/.config/eza/theme.yml \
+rm ~/.config/nvim/plugin/{colorscheme,editor,render-markdown}.lua \
+   ~/.config/nvim/nvim-pack-lock.json ~/.config/eza/theme.yml \
    ~/.config/bash/ls-colors.sh ~/.inputrc ~/.config/starship.toml
 ```
 

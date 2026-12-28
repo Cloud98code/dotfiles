@@ -61,6 +61,12 @@ fi
 
 echo "== common"
 check_link common/nvim/plugin/colorscheme.lua .config/nvim/plugin/colorscheme.lua
+check_link common/nvim/plugin/editor.lua .config/nvim/plugin/editor.lua
+check_link common/nvim/plugin/render-markdown.lua .config/nvim/plugin/render-markdown.lua
+check_link common/nvim/nvim-pack-lock.json .config/nvim/nvim-pack-lock.json
+for f in init.lua init.vim; do
+  [[ -e $HOME/.config/nvim/$f ]] && fail "~/.config/nvim/$f exists and loads on top of the plugin/ files (run ./install.sh)"
+done
 check_link common/eza/theme.yml .config/eza/theme.yml
 check_link common/bash/ls-colors.sh .config/bash/ls-colors.sh
 check_link common/bash/inputrc .inputrc

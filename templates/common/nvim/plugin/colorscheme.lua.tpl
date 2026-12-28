@@ -3,8 +3,8 @@
 --
 -- Appearance: base16 Black Metal (Burzum), square borders.
 --
--- Files in ~/.config/nvim/plugin/ are sourced automatically after init.lua,
--- so this works alongside any init.lua without editing it.
+-- Files in ~/.config/nvim/plugin/ are sourced automatically, in alphabetical
+-- order, so this runs first, before editor.lua.
 --
 -- Palette: https://github.com/metalelf0/base16-black-metal-scheme
 -- Engine:  https://github.com/RRethy/base16-nvim (applies a base16 palette to
@@ -65,12 +65,3 @@ end
 -- Sharp corners: every floating window (LSP hover, diagnostics, oil float...)
 -- gets a single-line square border instead of none/rounded.
 vim.o.winborder = "single"
-
--- Telescope draws its own borders (rounded by default). set_defaults() only
--- adds this key, leaving whatever init.lua passed to telescope.setup() intact.
-local ok, telescope_config = pcall(require, "telescope.config")
-if ok then
-  telescope_config.set_defaults({
-    borderchars = { "─", "│", "─", "│", "┌", "┐", "┘", "└" },
-  })
-end

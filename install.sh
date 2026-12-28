@@ -35,6 +35,9 @@ fi
 # repo path -> target path (relative to $HOME)
 COMMON_LINKS=(
   "common/nvim/plugin/colorscheme.lua:.config/nvim/plugin/colorscheme.lua"
+  "common/nvim/plugin/editor.lua:.config/nvim/plugin/editor.lua"
+  "common/nvim/plugin/render-markdown.lua:.config/nvim/plugin/render-markdown.lua"
+  "common/nvim/nvim-pack-lock.json:.config/nvim/nvim-pack-lock.json"
   "common/eza/theme.yml:.config/eza/theme.yml"
   "common/bash/ls-colors.sh:.config/bash/ls-colors.sh"
   "common/bash/inputrc:.inputrc"
@@ -71,6 +74,17 @@ echo "system: $SYSTEM"
 
 for entry in "${COMMON_LINKS[@]}"; do
   link "${entry%%:*}" "${entry#*:}"
+done
+
+# The Neovim config is the files in ~/.config/nvim/plugin/; an init.lua or
+# init.vim (Omarchy ships LazyVim's) would load on top of them, so move it to
+# the backup.
+for f in init.lua init.vim; do
+  if [[ -e $HOME/.config/nvim/$f || -L $HOME/.config/nvim/$f ]]; then
+    mkdir -p "$BACKUP/.config/nvim"
+    mv "$HOME/.config/nvim/$f" "$BACKUP/.config/nvim/$f"
+    echo "backup  ~/.config/nvim/$f -> $BACKUP/.config/nvim/$f"
+  fi
 done
 
 # Load LS_COLORS (colored tab completion) from ~/.bashrc. Readline reads
@@ -153,4 +167,4 @@ fi
 echo
 "$REPO/check.sh" || true
 echo
-echo "Open Neovim once to download base16-nvim; open a new terminal for the prompt and completion colors."
+echo "Open Neovim once to download its plugins; open a new terminal for the prompt and completion colors."
