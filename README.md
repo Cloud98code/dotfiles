@@ -78,9 +78,9 @@ shell-bar configs from `colors.toml`, using the templates in
   `/usr/share/omarchy/default/themed/shell.toml.tpl`.
 - **`icons.theme`**: `HighContrast`, monochrome line icons that ship with
   GTK. Icons it doesn't cover fall back to Adwaita.
-- **`backgrounds/`**: six high-resolution photos (mountains, Saturn, industry)
-  converted to grayscale and downscaled to 4K from 5-8K originals, so they
-  stay sharp. Sources and the ImageMagick command are in
+- **`backgrounds/`**: seven high-resolution photos (mountains, Saturn,
+  industry, architecture) converted to grayscale and downscaled to 4K from
+  4.6-8K originals, so they stay sharp. Sources and the ImageMagick command are in
   `backgrounds/CREDITS.md`. Cycle through them with `omarchy theme bg next`.
 
 ### `hypr/looknfeel.lua` — window manager

@@ -1,7 +1,7 @@
 # Wallpaper credits
 
 All images come from Wikimedia Commons. Each one was converted to grayscale,
-cropped to 16:9 and downscaled to 3840x2160 (4K) from a 4800-8000px original,
+cropped to 16:9 and downscaled to 3840x2160 (4K) from a 4600-8000px original,
 so they stay sharp and grain-free on any screen up to 4K.
 
 | File | Original | Author | License |
@@ -12,9 +12,11 @@ so they stay sharp and grain-free on any screen up to 4K.
 | `4-mount-rainier.jpg` | [Rainier aerial, west face](https://commons.wikimedia.org/wiki/File:Rainier_Aerial_West_Close_Washington_Mar23_R16_07149.jpg) | Timothy A. Gonsalves | CC BY-SA 4.0 |
 | `5-saturn-backlit.jpg` | [Backlit Saturn from Cassini](https://commons.wikimedia.org/wiki/File:Backlit_Saturn_from_Cassini_Orbiter_2007_May_9.jpg) | NASA / JPL / Space Science Institute | Public domain |
 | `6-duisburg-blast-furnace.jpg` | [Landschaftspark Duisburg-Nord, view from blast furnace 5](https://commons.wikimedia.org/wiki/File:Duisburg,_Landschaftspark_Duisburg-Nord,_Hochofen_5,_Ausblick_--_2024_--_4241.jpg) | Dietmar Rabich | CC BY-SA 4.0 |
+| `7-antwerp-central-station.jpg` | [Antwerp Central Station](https://commons.wikimedia.org/wiki/File:Antwerp_Central_Station_full_size.jpg) | Laurent-Jonathan Meyvaert | CC BY-SA 3.0 |
 
 The CC BY-SA images are modified (grayscale, cropped, resized, tone
-adjusted). These derivatives are shared under the same CC BY-SA 4.0 license.
+adjusted). These derivatives are shared under the same license as their
+original (CC BY-SA 4.0, or 3.0 for the Antwerp photo).
 
 Processing (ImageMagick 7):
 
@@ -32,6 +34,7 @@ magick in.jpg -colorspace Gray \
 | 4-mount-rainier | 0.5 | 0.4 | 0.75 | 80 |
 | 5-saturn-backlit | 0.5 | 0.5 | 1.0 | 88 |
 | 6-duisburg-blast-furnace | 0.5 | 0.6 | 0.9 | 88 |
+| 7-antwerp-central-station | 0.5 | 0.5 | 0.85 | 85 |
 
 `H`/`V` (0 to 1) choose which part of the photo the crop keeps. `GAMMA` below 1
 darkens the midtones, and `WHITE` caps the brightest value so the wallpaper
