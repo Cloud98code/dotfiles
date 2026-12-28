@@ -44,6 +44,16 @@ local overrides = {
   Delimiter = { fg = "#888888" }, -- , . ; (was base0F)
   ["@punctuation.delimiter"] = { link = "Delimiter" },
   Visual = { bg = "#3a3a3a" },
+
+  -- Function names: base0D (#888888) is darker than plain text, so they got
+  -- lost. Use the foreground color instead: bold where a function is defined
+  -- (main, local function foo), regular where it is called (printf, hl.config).
+  Function = { fg = "#c1c1c1", bold = true },
+  ["@function"] = { link = "Function" },
+  ["@function.method"] = { link = "Function" },
+  ["@function.call"] = { fg = "#c1c1c1" },
+  ["@function.method.call"] = { link = "@function.call" },
+  ["@function.builtin"] = { link = "@function.call" },
 }
 for group, spec in pairs(overrides) do
   vim.api.nvim_set_hl(0, group, spec)

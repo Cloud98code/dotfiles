@@ -115,6 +115,9 @@ Neovim loads files in `~/.config/nvim/plugin/` automatically after
 - makes faint text readable: comments, unused variables and inlay hints use
   `#707070` (italic for comments), punctuation (`,` `.` `;`) uses `#888888`, and
   the visual selection uses `#3a3a3a`;
+- shows function names in the foreground grey `#c1c1c1` instead of the darker
+  base0D `#888888`: bold where a function is defined, regular where it's
+  called;
 - sets `winborder = "single"`, which gives LSP hovers, diagnostics, oil
   floats and other floating windows square borders;
 - switches Telescope to square border characters, without changing any other
