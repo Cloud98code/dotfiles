@@ -1,0 +1,14 @@
+# Overrides the [lock] section (lock-screen password field).
+# Change vs. default: the input card is fully opaque (default 0.8).
+[lock]
+background       = "#000000"
+background-alpha = 1.0
+text             = "#c1c1c1"
+placeholder      = "#444444"
+text-error       = "#5f8787"
+border           = "hyprland.active-border"
+border-active    = "hyprland.active-border"
+border-error     = "#5f8787"
+border-alpha     = 1.0
+selection        = "#c1c1c1"
+selection-alpha  = 0.25

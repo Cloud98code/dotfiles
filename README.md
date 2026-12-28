@@ -1,0 +1,138 @@
+# dotfiles
+
+A monochrome desktop for [Omarchy](https://omarchy.org/): black and white,
+square corners, no animations, almost no transparency. Wallpapers are
+grayscale mountains, space and industry. Text and syntax colors follow the
+base16 **Black Metal (Marduk)** palette by
+[metalelf0](https://github.com/metalelf0/base16-black-metal-scheme).
+
+This repo only changes how things look. Apps, keybindings, the launcher and
+the file manager are left alone.
+
+## Install
+
+On an Omarchy machine:
+
+```sh
+git clone <this-repo> ~/dotfiles
+~/dotfiles/install.sh
+```
+
+The script:
+
+1. Symlinks each managed file (listed below) into `~/.config`. Any existing
+   file it would replace is first moved to
+   `~/.local/state/dotfiles-backup/<timestamp>/`.
+2. Runs `omarchy theme set black-metal-marduk`, which renders the palette into
+   every app Omarchy themes.
+3. Reloads Hyprland and prints any config errors.
+
+Open Neovim once afterwards so it can download `base16-nvim`.
+
+`./install.sh --no-apply` only creates the links. You can run the script
+again at any time; links that are already correct are skipped.
+
+Because everything is a symlink, editing a file in this repo, or running
+`git pull`, changes the live config. After a theme change, run
+`omarchy theme set black-metal-marduk` again to regenerate the app configs.
+
+## Layout
+
+```
+dotfiles/
+├── install.sh                         symlink + apply
+├── hypr/
+│   └── looknfeel.lua                  -> ~/.config/hypr/looknfeel.lua
+├── nvim/
+│   └── plugin/colorscheme.lua         -> ~/.config/nvim/plugin/colorscheme.lua
+└── omarchy/themes/black-metal-marduk/ -> ~/.config/omarchy/themes/black-metal-marduk/
+    ├── colors.toml                    the palette (source of truth)
+    ├── shell.<section>.toml           Omarchy shell (bar/menus/lock) overrides
+    ├── icons.theme                    GTK icon theme name
+    ├── preview.png                    shown in the theme picker
+    └── backgrounds/                   wallpapers + CREDITS.md
+```
+
+### `omarchy/themes/black-metal-marduk/` — the theme
+
+The theme is a normal Omarchy user theme. Omarchy generates the terminal
+(foot, alacritty, kitty, ghostty), btop, tmux, browser, Hyprland border and
+shell-bar configs from `colors.toml`, using the templates in
+`/usr/share/omarchy/default/themed/`. To change a color, change it here.
+
+- **`colors.toml`**: the 16 base16 Marduk colors, mapped to Omarchy's color
+  names and the standard base16 terminal slots. It also sets solid window
+  borders: light grey (`#c1c1c1`) on the focused window, near-black
+  (`#222222`) on the rest.
+- **`shell.launcher.toml`, `shell.menu.toml`, `shell.tooltip.toml`,
+  `shell.lock.toml`**: each one replaces a single section of the generated
+  `shell.toml`. They make the launcher, tooltips and lock-screen card fully
+  opaque, and make the selected menu row a bit more visible. Omarchy swaps in
+  the whole section, so each file lists every key. Defaults for comparison:
+  `/usr/share/omarchy/default/themed/shell.toml.tpl`.
+- **`icons.theme`**: `HighContrast`, monochrome line icons that ship with
+  GTK. Icons it doesn't cover fall back to Adwaita.
+- **`backgrounds/`**: four public-domain photos (Ansel Adams, NASA) converted
+  to grayscale and toned down. Sources and the ImageMagick command are in
+  `backgrounds/CREDITS.md`. Cycle through them with `omarchy theme bg next`.
+
+### `hypr/looknfeel.lua` — window manager
+
+Loaded after Omarchy's defaults, so these settings win:
+
+- `rounding = 0`: square corners. The Omarchy shell also reads this value,
+  so its buttons and toggles go square as well.
+- No shadows, no blur, no dimming of inactive windows.
+- `animations.enabled = false`: windows, workspaces and popups appear
+  instantly.
+- Flat grey tab bars for grouped windows, replacing the default white text
+  and gradients.
+- Window opacity is `1` when focused and `0.97` when not (Omarchy's default is
+  `0.985 / 0.96`). Change it to `"1 1"` for no transparency at all.
+- The scrolling layout and 1px gaps are kept from the previous config.
+
+This file replaces `~/.config/hypr/looknfeel.lua` entirely. Hardware-specific
+files (`monitors.lua`, `input.lua`, `bindings.lua`, ...) are not managed here.
+
+### `nvim/plugin/colorscheme.lua` — Neovim
+
+Neovim loads files in `~/.config/nvim/plugin/` automatically after
+`init.lua`, so this works with any `init.lua` and doesn't touch it. It:
+
+- installs [RRethy/base16-nvim](https://github.com/RRethy/base16-nvim) with
+  the built-in `vim.pack` (Neovim 0.12+), and applies the Marduk palette to
+  the editor, Treesitter, LSP, diagnostics and Telescope;
+- sets `winborder = "single"`, which gives LSP hovers, diagnostics, oil
+  floats and other floating windows square borders;
+- switches Telescope to square border characters, without changing any other
+  Telescope option.
+
+## Palette
+
+| base16 | hex | used for |
+|--------|-----|----------|
+| base00 | `#000000` | background |
+| base01 | `#121212` | panels, cursor line |
+| base02 | `#222222` | selection, inactive borders |
+| base03 | `#333333` | comments, ANSI bright black |
+| base04 | `#999999` | dim foreground |
+| base05 | `#c1c1c1` | foreground, active border |
+| base08 | `#5f8787` | ANSI red, errors (the only tint) |
+| base09 / base0C | `#aaaaaa` | numbers / ANSI cyan |
+| base0A | `#626b67` | types / ANSI yellow |
+| base0B | `#a5aaa7` | strings / ANSI green |
+| base0D | `#888888` | functions / ANSI blue |
+| base0E | `#999999` | keywords / ANSI magenta |
+| base0F | `#444444` | deprecated / dim UI text |
+
+## Uninstall
+
+```sh
+omarchy theme set "<another theme>"
+rm ~/.config/omarchy/themes/black-metal-marduk \
+   ~/.config/hypr/looknfeel.lua \
+   ~/.config/nvim/plugin/colorscheme.lua
+```
+
+Then restore the files you want from `~/.local/state/dotfiles-backup/`, or
+run `omarchy refresh config hypr/looknfeel.lua` for the Omarchy default.

@@ -1,0 +1,8 @@
+# Overrides the [tooltip] section.
+# Change vs. default: fully opaque (default 0.97).
+[tooltip]
+background       = "#000000"
+background-alpha = 1.0
+text             = "#c1c1c1"
+border           = "hyprland.active-border-foreground"
+border-alpha     = 1.0
