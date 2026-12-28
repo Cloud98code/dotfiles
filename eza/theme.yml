@@ -1,0 +1,13 @@
+# eza colors (ls is aliased to eza on Omarchy).
+#
+# Only the keys below are changed; everything else keeps eza's defaults, which
+# use the 16 terminal colors and therefore already follow the Omarchy theme.
+# Syntax: man eza_colors-explanation  (section "Theme Configuration file")
+
+filekinds:
+  # Directories (and the "d" in the permissions column): the palette's
+  # brightest color, bold, so they stand out above regular files (#c1c1c1).
+  # Default is bold ANSI blue (#888888), which reads fainter than files.
+  directory:
+    foreground: "#ddeecc"   # base0B
+    is_bold: true

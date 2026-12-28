@@ -1,12 +1,12 @@
-# Black Metal (Marduk) - Omarchy theme colors
+# Black Metal (Burzum) - Omarchy theme colors
 #
-# Source palette: base16 "Black Metal (Marduk)" by metalelf0
-#   https://github.com/metalelf0/base16-black-metal-scheme/blob/master/black-metal-marduk.yaml
+# Source palette: base16 "Black Metal (Burzum)" by metalelf0
+#   https://github.com/metalelf0/base16-black-metal-scheme/blob/master/black-metal-burzum.yaml
 #
-#   base00 #000000  background          base08 #5f8787  red slot (the only tint)
+#   base00 #000000  background          base08 #5f8787  red slot
 #   base01 #121212  dark surface        base09 #aaaaaa  orange slot
-#   base02 #222222  selection           base0A #626b67  yellow slot
-#   base03 #333333  comments / muted    base0B #a5aaa7  green slot
+#   base02 #222222  selection           base0A #99bbaa  yellow slot
+#   base03 #333333  comments / muted    base0B #ddeecc  green slot
 #   base04 #999999  dim foreground      base0C #aaaaaa  cyan slot
 #   base05 #c1c1c1  foreground          base0D #888888  blue slot
 #   base06 #999999  light foreground    base0E #999999  magenta slot
@@ -16,15 +16,21 @@
 # Hyprland borders, browser chrome...) from this one file via the templates in
 # /usr/share/omarchy/default/themed/*.tpl. The ANSI slots below follow the
 # standard base16 terminal mapping, so anything that uses the 16 terminal
-# colors (starship, git, ls, ...) speaks the same palette.
+# colors (starship, git, eza, ...) speaks the same palette.
+#
+# Legibility overrides (deliberately off-palette): base03 #333333 and base02
+# #222222 are too faint on pure black for text and selections, so
+#   - "dim" text (muted / dark_foreground, ANSI bright black) is #707070
+#   - the selection background is #3a3a3a
+# The same two values are used in Neovim (nvim/plugin/colorscheme.lua).
 
 mode = "dark"
 
 # UI accent: menu selections, notification countdown, lock-screen selection.
 # Kept on the palette's foreground so highlights stay grey-on-black.
 accent = "#c1c1c1"            # base05
-selection = "#222222"         # base02
-muted = "#333333"             # base03 - also ANSI bright black (color8)
+selection = "#3a3a3a"         # override (base02 #222222 is barely visible)
+muted = "#707070"             # override (base03 #333333) - ANSI bright black (color8)
 
 background = "#000000"        # base00
 dark_background = "#121212"   # base01
@@ -32,24 +38,24 @@ darker_background = "#000000" # base00
 lighter_background = "#222222" # base02
 
 foreground = "#c1c1c1"        # base05
-dark_foreground = "#444444"   # base0F - dim UI text, a touch more legible than base03
+dark_foreground = "#707070"   # override (base03 #333333) - dim UI text
 light_foreground = "#999999"  # base04
 bright_foreground = "#c1c1c1" # base07
 
 # ANSI colors (base16 mapping). Bright variants are identical, as in the
 # original scheme.
 red = "#5f8787"               # base08
-yellow = "#626b67"            # base0A
+yellow = "#99bbaa"            # base0A
 orange = "#aaaaaa"            # base09
-green = "#a5aaa7"             # base0B
+green = "#ddeecc"             # base0B
 cyan = "#aaaaaa"              # base0C
 blue = "#888888"              # base0D
 magenta = "#999999"           # base0E
 brown = "#444444"             # base0F
 
 bright_red = "#5f8787"
-bright_yellow = "#626b67"
-bright_green = "#a5aaa7"
+bright_yellow = "#99bbaa"
+bright_green = "#ddeecc"
 bright_cyan = "#aaaaaa"
 bright_blue = "#888888"
 bright_magenta = "#999999"

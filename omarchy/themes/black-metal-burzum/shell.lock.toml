@@ -4,7 +4,7 @@
 background       = "#000000"
 background-alpha = 1.0
 text             = "#c1c1c1"
-placeholder      = "#444444"
+placeholder      = "#707070"
 text-error       = "#5f8787"
 border           = "hyprland.active-border"
 border-active    = "hyprland.active-border"

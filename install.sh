@@ -13,7 +13,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-THEME="black-metal-marduk"
+THEME="black-metal-burzum"
 BACKUP="$HOME/.local/state/dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 # repo path -> target path (relative to $HOME)
@@ -21,6 +21,7 @@ LINKS=(
   "omarchy/themes/$THEME:.config/omarchy/themes/$THEME"
   "hypr/looknfeel.lua:.config/hypr/looknfeel.lua"
   "nvim/plugin/colorscheme.lua:.config/nvim/plugin/colorscheme.lua"
+  "eza/theme.yml:.config/eza/theme.yml"
 )
 
 link() {

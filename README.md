@@ -3,7 +3,7 @@
 A monochrome desktop for [Omarchy](https://omarchy.org/): black and white,
 square corners, no animations, almost no transparency. Wallpapers are
 grayscale mountains, space and industry. Text and syntax colors follow the
-base16 **Black Metal (Marduk)** palette by
+base16 **Black Metal (Burzum)** palette by
 [metalelf0](https://github.com/metalelf0/base16-black-metal-scheme).
 
 This repo only changes how things look. Apps, keybindings, the launcher and
@@ -26,7 +26,7 @@ The script:
 2. Sets the bar clock to `Mon Dec 28 18:31` (patches only that key in
    `~/.config/omarchy/shell.json`) and turns off the idle screensaver. The
    screen still locks after the `idle.lock` timeout.
-3. Runs `omarchy theme set black-metal-marduk`, which renders the palette into
+3. Runs `omarchy theme set black-metal-burzum`, which renders the palette into
    every app Omarchy themes.
 4. Reloads Hyprland and prints any config errors.
 
@@ -37,7 +37,7 @@ again at any time; links that are already correct are skipped.
 
 Because everything is a symlink, editing a file in this repo, or running
 `git pull`, changes the live config. After a theme change, run
-`omarchy theme set black-metal-marduk` again to regenerate the app configs.
+`omarchy theme set black-metal-burzum` again to regenerate the app configs.
 
 ## Layout
 
@@ -48,7 +48,9 @@ dotfiles/
 │   └── looknfeel.lua                  -> ~/.config/hypr/looknfeel.lua
 ├── nvim/
 │   └── plugin/colorscheme.lua         -> ~/.config/nvim/plugin/colorscheme.lua
-└── omarchy/themes/black-metal-marduk/ -> ~/.config/omarchy/themes/black-metal-marduk/
+├── eza/
+│   └── theme.yml                      -> ~/.config/eza/theme.yml
+└── omarchy/themes/black-metal-burzum/ -> ~/.config/omarchy/themes/black-metal-burzum/
     ├── colors.toml                    the palette (source of truth)
     ├── shell.<section>.toml           Omarchy shell (bar/menus/lock) overrides
     ├── icons.theme                    GTK icon theme name
@@ -56,17 +58,18 @@ dotfiles/
     └── backgrounds/                   wallpapers + CREDITS.md
 ```
 
-### `omarchy/themes/black-metal-marduk/` — the theme
+### `omarchy/themes/black-metal-burzum/` — the theme
 
 The theme is a normal Omarchy user theme. Omarchy generates the terminal
 (foot, alacritty, kitty, ghostty), btop, tmux, browser, Hyprland border and
 shell-bar configs from `colors.toml`, using the templates in
 `/usr/share/omarchy/default/themed/`. To change a color, change it here.
 
-- **`colors.toml`**: the 16 base16 Marduk colors, mapped to Omarchy's color
+- **`colors.toml`**: the 16 base16 Burzum colors, mapped to Omarchy's color
   names and the standard base16 terminal slots. It also sets solid window
   borders: light grey (`#c1c1c1`) on the focused window, near-black
-  (`#222222`) on the rest.
+  (`#222222`) on the rest. There are two deliberate departures from the
+  palette, for legibility (see [Palette](#palette)).
 - **`shell.launcher.toml`, `shell.menu.toml`, `shell.tooltip.toml`,
   `shell.lock.toml`**: each one replaces a single section of the generated
   `shell.toml`. They make the launcher, tooltips and lock-screen card fully
@@ -107,12 +110,22 @@ Neovim loads files in `~/.config/nvim/plugin/` automatically after
 `init.lua`, so this works with any `init.lua` and doesn't touch it. It:
 
 - installs [RRethy/base16-nvim](https://github.com/RRethy/base16-nvim) with
-  the built-in `vim.pack` (Neovim 0.12+), and applies the Marduk palette to
+  the built-in `vim.pack` (Neovim 0.12+), and applies the Burzum palette to
   the editor, Treesitter, LSP, diagnostics and Telescope;
+- makes faint text readable: comments, unused variables and inlay hints use
+  `#707070` (italic for comments), punctuation (`,` `.` `;`) uses `#888888`, and
+  the visual selection uses `#3a3a3a`;
 - sets `winborder = "single"`, which gives LSP hovers, diagnostics, oil
   floats and other floating windows square borders;
 - switches Telescope to square border characters, without changing any other
   Telescope option.
+
+### `eza/theme.yml` — `ls`
+
+Omarchy aliases `ls` to `eza`. This file only changes directories, from bold
+ANSI blue (`#888888`, fainter than regular files) to bold `#ddeecc`, so they
+are the brightest entries in a listing. Every other eza color comes from the
+terminal palette.
 
 ## Palette
 
@@ -120,25 +133,36 @@ Neovim loads files in `~/.config/nvim/plugin/` automatically after
 |--------|-----|----------|
 | base00 | `#000000` | background |
 | base01 | `#121212` | panels, cursor line |
-| base02 | `#222222` | selection, inactive borders |
-| base03 | `#333333` | comments, ANSI bright black |
+| base02 | `#222222` | inactive borders |
+| base03 | `#333333` | whitespace markers, end-of-buffer `~` |
 | base04 | `#999999` | dim foreground |
 | base05 | `#c1c1c1` | foreground, active border |
 | base08 | `#5f8787` | ANSI red, errors (the only tint) |
 | base09 / base0C | `#aaaaaa` | numbers / ANSI cyan |
-| base0A | `#626b67` | types / ANSI yellow |
-| base0B | `#a5aaa7` | strings / ANSI green |
+| base0A | `#99bbaa` | types, search / ANSI yellow |
+| base0B | `#ddeecc` | strings, directories / ANSI green |
 | base0D | `#888888` | functions / ANSI blue |
 | base0E | `#999999` | keywords / ANSI magenta |
-| base0F | `#444444` | deprecated / dim UI text |
+| base0F | `#444444` | deprecated code |
+
+Legibility overrides, applied the same way in the terminal and in Neovim.
+On pure black, base03 and base02 are too faint for things you read all the
+time:
+
+| hex | replaces | used for |
+|-----|----------|----------|
+| `#707070` | base03 `#333333` | comments, unused code, ANSI bright black (eza's `-`, CLI hints, btop labels), dim UI text |
+| `#3a3a3a` | base02 `#222222` | selection background (terminals, Neovim, btop) |
+| `#888888` | base0F `#444444` | punctuation in Neovim |
 
 ## Uninstall
 
 ```sh
 omarchy theme set "<another theme>"
-rm ~/.config/omarchy/themes/black-metal-marduk \
+rm ~/.config/omarchy/themes/black-metal-burzum \
    ~/.config/hypr/looknfeel.lua \
-   ~/.config/nvim/plugin/colorscheme.lua
+   ~/.config/nvim/plugin/colorscheme.lua \
+   ~/.config/eza/theme.yml
 ```
 
 Then restore the files you want from `~/.local/state/dotfiles-backup/`, or
