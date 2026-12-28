@@ -22,6 +22,8 @@ LINKS=(
   "hypr/looknfeel.lua:.config/hypr/looknfeel.lua"
   "nvim/plugin/colorscheme.lua:.config/nvim/plugin/colorscheme.lua"
   "eza/theme.yml:.config/eza/theme.yml"
+  "bash/ls-colors.sh:.config/bash/ls-colors.sh"
+  "starship/starship.toml:.config/starship.toml"
 )
 
 link() {
@@ -61,6 +63,16 @@ if [[ -f $SHELL_JSON ]] && command -v jq >/dev/null; then
   else
     echo "ok      bar clock format"
   fi
+fi
+
+# Load LS_COLORS (colored tab completion) from ~/.bashrc. Only appends the
+# line once; the rest of ~/.bashrc is left alone.
+BASHRC_LINE='[[ -r ~/.config/bash/ls-colors.sh ]] && source ~/.config/bash/ls-colors.sh'
+if ! grep -qxF "$BASHRC_LINE" "$HOME/.bashrc" 2>/dev/null; then
+  printf '\n# dotfiles: file colors for tab completion\n%s\n' "$BASHRC_LINE" >>"$HOME/.bashrc"
+  echo "set     ~/.bashrc sources ls-colors.sh"
+else
+  echo "ok      ~/.bashrc sources ls-colors.sh"
 fi
 
 # No idle screensaver (the screen still locks after the idle.lock timeout).

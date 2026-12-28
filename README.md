@@ -2,7 +2,7 @@
 
 A monochrome desktop for [Omarchy](https://omarchy.org/): black and white,
 square corners, no animations, almost no transparency. Wallpapers are
-grayscale mountains, space and 19th-century iron-and-stone architecture.
+grayscale mountains, Saturn and Antwerp's 19th-century railway station.
 Text and syntax colors follow the base16 **Black Metal (Burzum)** palette by
 [metalelf0](https://github.com/metalelf0/base16-black-metal-scheme).
 
@@ -23,7 +23,8 @@ The script:
 1. Symlinks each managed file (listed below) into `~/.config`. Any existing
    file it would replace is first moved to
    `~/.local/state/dotfiles-backup/<timestamp>/`.
-2. Sets the bar clock to `Mon Dec 28 18:31` (patches only that key in
+2. Adds a line to `~/.bashrc` that loads `bash/ls-colors.sh`, sets the bar
+   clock to `Mon Dec 28 18:31` (patches only that key in
    `~/.config/omarchy/shell.json`) and turns off the idle screensaver. The
    screen still locks after the `idle.lock` timeout.
 3. Runs `omarchy theme set black-metal-burzum`, which renders the palette into
@@ -50,6 +51,10 @@ dotfiles/
 │   └── plugin/colorscheme.lua         -> ~/.config/nvim/plugin/colorscheme.lua
 ├── eza/
 │   └── theme.yml                      -> ~/.config/eza/theme.yml
+├── bash/
+│   └── ls-colors.sh                   -> ~/.config/bash/ls-colors.sh (sourced by ~/.bashrc)
+├── starship/
+│   └── starship.toml                  -> ~/.config/starship.toml
 └── omarchy/themes/black-metal-burzum/ -> ~/.config/omarchy/themes/black-metal-burzum/
     ├── colors.toml                    the palette (source of truth)
     ├── shell.<section>.toml           Omarchy shell (bar/menus/lock) overrides
@@ -78,11 +83,13 @@ shell-bar configs from `colors.toml`, using the templates in
   `/usr/share/omarchy/default/themed/shell.toml.tpl`.
 - **`icons.theme`**: `HighContrast`, monochrome line icons that ship with
   GTK. Icons it doesn't cover fall back to Adwaita.
-- **`backgrounds/`**: eight high-resolution photos (mountains, Saturn and
-  19th-century iron-and-stone architecture) converted to grayscale and
-  downscaled to 4K from 4.6-8K originals, so they stay sharp. Sources and the
-  ImageMagick command are in `backgrounds/CREDITS.md`. Cycle through them with
-  `omarchy theme bg next`.
+- **`backgrounds/`**: five high-resolution photos (two mountains, two of
+  Saturn, Antwerp Central Station) converted to grayscale and downscaled to
+  4K from 4.6-8K originals, so they stay sharp. Sources and the ImageMagick
+  command are in `backgrounds/CREDITS.md`. Cycle through them with
+  `omarchy theme bg next`. To add one, drop a 16:9-ish photo in this folder
+  (process it with the command in CREDITS.md to match the others) and run
+  `omarchy theme set black-metal-burzum`.
 
 ### `hypr/looknfeel.lua` — window manager
 
@@ -131,6 +138,23 @@ ANSI blue (`#888888`, fainter than regular files) to bold `#ddeecc`, so they
 are the brightest entries in a listing. Every other eza color comes from the
 terminal palette.
 
+### `bash/ls-colors.sh` — tab-completion colors
+
+Omarchy's inputrc colors tab-completion lists (`colored-stats on`), but bash
+takes those colors from `LS_COLORS`, which is empty by default, so every entry
+came out grey. This file sets `LS_COLORS` to the same colors eza uses:
+directories bold `#ddeecc`, executables bold green, source code bold yellow,
+images magenta, archives red, and so on. A name then has the same color in
+`ls` and in the completion list. eza also reads `LS_COLORS`, and its `ls`
+output is identical with or without it. `install.sh` adds one line to
+`~/.bashrc` that sources this file.
+
+### `starship/starship.toml` — prompt
+
+Omarchy's default prompt with one change: the working directory is shown in
+full (`~/Projects/chip8-emulator--c/src`) instead of only the last two
+folders. Inside a git repo, the repo's folder is bold.
+
 ## Palette
 
 | base16 | hex | used for |
@@ -166,8 +190,12 @@ omarchy theme set "<another theme>"
 rm ~/.config/omarchy/themes/black-metal-burzum \
    ~/.config/hypr/looknfeel.lua \
    ~/.config/nvim/plugin/colorscheme.lua \
-   ~/.config/eza/theme.yml
+   ~/.config/eza/theme.yml \
+   ~/.config/bash/ls-colors.sh \
+   ~/.config/starship.toml
 ```
+
+Also remove the `ls-colors.sh` line at the end of `~/.bashrc`.
 
 Then restore the files you want from `~/.local/state/dotfiles-backup/`, or
 run `omarchy refresh config hypr/looknfeel.lua` for the Omarchy default.

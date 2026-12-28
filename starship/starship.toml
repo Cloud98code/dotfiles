@@ -1,0 +1,44 @@
+# Starship prompt (https://starship.rs/config/)
+#
+# Omarchy's default prompt (/usr/share/omarchy/config/starship.toml) with one
+# change: the working directory is always shown in full instead of being cut
+# to the last two folders. Colors are ANSI names, so they follow the terminal
+# palette of the Omarchy theme (cyan = #aaaaaa in Black Metal Burzum).
+
+add_newline = true
+command_timeout = 200
+format = "[$directory$git_branch$git_status]($style)$character"
+
+[character]
+error_symbol = "[✗](bold cyan)"
+success_symbol = "[❯](bold cyan)"
+
+[directory]
+# Full path: never drop leading folders, inside a git repo or not.
+# Home is still shown as "~".
+truncation_length = 0
+truncate_to_repo = false
+# Inside a repo the repo's own folder is bold, with the path leading up to it
+# ($before_root_path) and the path below it ($path) in the normal style.
+repo_root_style = "bold cyan"
+before_repo_root_style = "cyan"
+repo_root_format = "[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+format = "[$branch]($style) "
+style = "italic cyan"
+
+[git_status]
+format     = '[$all_status]($style)'
+style      = "cyan"
+ahead      = "⇡${count} "
+diverged   = "⇕⇡${ahead_count}⇣${behind_count} "
+behind     = "⇣${count} "
+conflicted = " "
+up_to_date = " "
+untracked  = "? "
+modified   = " "
+stashed    = ""
+staged     = ""
+renamed    = ""
+deleted    = ""
