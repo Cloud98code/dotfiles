@@ -24,10 +24,9 @@ The script:
    file it would replace is first moved to
    `~/.local/state/dotfiles-backup/<timestamp>/`.
 2. Adds a line to `~/.bashrc`, above Omarchy's rc, that loads
-   `bash/ls-colors.sh`, sets the bar
-   clock to `Mon Dec 28 18:31` (patches only that key in
-   `~/.config/omarchy/shell.json`) and turns off the idle screensaver. The
-   screen still locks after the `idle.lock` timeout.
+   `bash/ls-colors.sh`. Sets the bar clock to `Mon Dec 28 18:31` (patches
+   only that key in `~/.config/omarchy/shell.json`) and turns off the idle
+   screensaver. The screen still locks after the `idle.lock` timeout.
 3. Runs `omarchy theme set black-metal-burzum`, which renders the palette into
    every app Omarchy themes.
 4. Reloads Hyprland and prints any config errors.
