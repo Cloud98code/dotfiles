@@ -2,8 +2,8 @@
 
 A monochrome desktop for [Omarchy](https://omarchy.org/): black and white,
 square corners, no animations, almost no transparency. Wallpapers are
-grayscale mountains, space and industry. Text and syntax colors follow the
-base16 **Black Metal (Burzum)** palette by
+grayscale mountains, space and 19th-century iron-and-stone architecture.
+Text and syntax colors follow the base16 **Black Metal (Burzum)** palette by
 [metalelf0](https://github.com/metalelf0/base16-black-metal-scheme).
 
 This repo only changes how things look. Apps, keybindings, the launcher and
@@ -78,10 +78,11 @@ shell-bar configs from `colors.toml`, using the templates in
   `/usr/share/omarchy/default/themed/shell.toml.tpl`.
 - **`icons.theme`**: `HighContrast`, monochrome line icons that ship with
   GTK. Icons it doesn't cover fall back to Adwaita.
-- **`backgrounds/`**: seven high-resolution photos (mountains, Saturn,
-  industry, architecture) converted to grayscale and downscaled to 4K from
-  4.6-8K originals, so they stay sharp. Sources and the ImageMagick command are in
-  `backgrounds/CREDITS.md`. Cycle through them with `omarchy theme bg next`.
+- **`backgrounds/`**: eight high-resolution photos (mountains, Saturn and
+  19th-century iron-and-stone architecture) converted to grayscale and
+  downscaled to 4K from 4.6-8K originals, so they stay sharp. Sources and the
+  ImageMagick command are in `backgrounds/CREDITS.md`. Cycle through them with
+  `omarchy theme bg next`.
 
 ### `hypr/looknfeel.lua` — window manager
 
