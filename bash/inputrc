@@ -1,0 +1,14 @@
+# Readline startup config (~/.inputrc).
+#
+# Readline reads LS_COLORS only once, at startup, and only if colored-stats is
+# already on at that moment. Omarchy turns colored-stats on later (its rc runs
+# `bind -f $OMARCHY_PATH/default/bash/inputrc`), which is too late: completion
+# lists then fall back to readline's built-in colors (blue directories)
+# instead of the ones in LS_COLORS (bash/ls-colors.sh).
+#
+# Without a ~/.inputrc readline reads /etc/inputrc, so include it to keep the
+# system defaults, then switch colored-stats on early.
+
+$include /etc/inputrc
+
+set colored-stats on

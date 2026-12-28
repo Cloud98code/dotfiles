@@ -23,7 +23,8 @@ The script:
 1. Symlinks each managed file (listed below) into `~/.config`. Any existing
    file it would replace is first moved to
    `~/.local/state/dotfiles-backup/<timestamp>/`.
-2. Adds a line to `~/.bashrc` that loads `bash/ls-colors.sh`, sets the bar
+2. Adds a line to `~/.bashrc`, above Omarchy's rc, that loads
+   `bash/ls-colors.sh`, sets the bar
    clock to `Mon Dec 28 18:31` (patches only that key in
    `~/.config/omarchy/shell.json`) and turns off the idle screensaver. The
    screen still locks after the `idle.lock` timeout.
@@ -52,7 +53,8 @@ dotfiles/
 ├── eza/
 │   └── theme.yml                      -> ~/.config/eza/theme.yml
 ├── bash/
-│   └── ls-colors.sh                   -> ~/.config/bash/ls-colors.sh (sourced by ~/.bashrc)
+│   ├── ls-colors.sh                   -> ~/.config/bash/ls-colors.sh (sourced by ~/.bashrc)
+│   └── inputrc                        -> ~/.inputrc
 ├── starship/
 │   └── starship.toml                  -> ~/.config/starship.toml
 └── omarchy/themes/black-metal-burzum/ -> ~/.config/omarchy/themes/black-metal-burzum/
@@ -146,8 +148,18 @@ came out grey. This file sets `LS_COLORS` to the same colors eza uses:
 directories bold `#ddeecc`, executables bold green, source code bold yellow,
 images magenta, archives red, and so on. A name then has the same color in
 `ls` and in the completion list. eza also reads `LS_COLORS`, and its `ls`
-output is identical with or without it. `install.sh` adds one line to
-`~/.bashrc` that sources this file.
+output is identical with or without it.
+
+Readline reads `LS_COLORS` only once, when it starts, and only if
+`colored-stats` is already on at that moment. Two things make that happen:
+
+- `install.sh` puts the line that sources `ls-colors.sh` in `~/.bashrc`
+  right above `source "$OMARCHY_PATH/default/bash/rc"`. Omarchy's rc starts
+  readline, so `LS_COLORS` has to be set before it.
+- `bash/inputrc` becomes `~/.inputrc`. It includes `/etc/inputrc` (what
+  readline reads when there is no `~/.inputrc`) and turns `colored-stats` on
+  at startup. Omarchy's own inputrc turns it on too, but later, too late for
+  readline to load the colors.
 
 ### `starship/starship.toml` — prompt
 
@@ -192,10 +204,11 @@ rm ~/.config/omarchy/themes/black-metal-burzum \
    ~/.config/nvim/plugin/colorscheme.lua \
    ~/.config/eza/theme.yml \
    ~/.config/bash/ls-colors.sh \
+   ~/.inputrc \
    ~/.config/starship.toml
 ```
 
-Also remove the `ls-colors.sh` line at the end of `~/.bashrc`.
+Also remove the `ls-colors.sh` line (and its comment) from `~/.bashrc`.
 
 Then restore the files you want from `~/.local/state/dotfiles-backup/`, or
 run `omarchy refresh config hypr/looknfeel.lua` for the Omarchy default.

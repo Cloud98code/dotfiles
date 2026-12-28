@@ -23,6 +23,7 @@ LINKS=(
   "nvim/plugin/colorscheme.lua:.config/nvim/plugin/colorscheme.lua"
   "eza/theme.yml:.config/eza/theme.yml"
   "bash/ls-colors.sh:.config/bash/ls-colors.sh"
+  "bash/inputrc:.inputrc"
   "starship/starship.toml:.config/starship.toml"
 )
 
@@ -65,14 +66,29 @@ if [[ -f $SHELL_JSON ]] && command -v jq >/dev/null; then
   fi
 fi
 
-# Load LS_COLORS (colored tab completion) from ~/.bashrc. Only appends the
-# line once; the rest of ~/.bashrc is left alone.
+# Load LS_COLORS (colored tab completion) from ~/.bashrc. It must be set
+# before Omarchy's rc is sourced: that rc starts readline, and readline reads
+# LS_COLORS only once, at startup. So the line goes right above
+# `source "$OMARCHY_PATH/default/bash/rc"` (or at the end if that line is
+# missing). Any copy of the line elsewhere is moved; the rest is left alone.
+BASHRC="$HOME/.bashrc"
 BASHRC_LINE='[[ -r ~/.config/bash/ls-colors.sh ]] && source ~/.config/bash/ls-colors.sh'
-if ! grep -qxF "$BASHRC_LINE" "$HOME/.bashrc" 2>/dev/null; then
-  printf '\n# dotfiles: file colors for tab completion\n%s\n' "$BASHRC_LINE" >>"$HOME/.bashrc"
-  echo "set     ~/.bashrc sources ls-colors.sh"
+BASHRC_COMMENT='# dotfiles: file colors for tab completion (must come before the Omarchy rc)'
+OMARCHY_RC_LINE='source "$OMARCHY_PATH/default/bash/rc"'
+touch "$BASHRC"
+expected="$(grep -B1 -xF "$OMARCHY_RC_LINE" "$BASHRC" | head -1)"
+if [[ $expected == "$BASHRC_LINE" ]]; then
+  echo "ok      ~/.bashrc loads ls-colors.sh before the Omarchy rc"
 else
-  echo "ok      ~/.bashrc sources ls-colors.sh"
+  tmp="$(mktemp)"
+  grep -vxF -e "$BASHRC_LINE" -e "$BASHRC_COMMENT" -e '# dotfiles: file colors for tab completion' "$BASHRC" |
+    awk -v rc="$OMARCHY_RC_LINE" -v line="$BASHRC_LINE" -v comment="$BASHRC_COMMENT" '
+      $0 == rc && !done { print comment; print line; done = 1 }
+      { print }
+      END { if (!done) { print ""; print comment; print line } }
+    ' >"$tmp"
+  cat "$tmp" >"$BASHRC" && rm "$tmp"
+  echo "set     ~/.bashrc loads ls-colors.sh before the Omarchy rc"
 fi
 
 # No idle screensaver (the screen still locks after the idle.lock timeout).
