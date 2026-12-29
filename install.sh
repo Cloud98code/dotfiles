@@ -115,6 +115,31 @@ for f in init.lua init.vim; do
   fi
 done
 
+# Zen browser: user.js and chrome/userChrome.css belong in the profile, a
+# folder with a random name listed in ~/.config/zen/profiles.ini. The one Zen
+# opens is the [Install...] section's Default, else the profile marked
+# Default=1. With no profile yet (Zen never opened), Zen is started headless
+# for a moment to create it.
+ZEN_INI="$HOME/.config/zen/profiles.ini"
+zen_profile() {
+  local path
+  [[ -f $ZEN_INI ]] || return 1
+  path="$(awk -F= '/^\[Install/ { i = 1; next } /^\[/ { i = 0 } i && $1 == "Default" { print $2; exit }' "$ZEN_INI")"
+  [[ -n $path ]] || path="$(awk -F= '/^\[Profile/ { p = "" } $1 == "Path" { p = $2 } $1 == "Default" && $2 == "1" { print p; exit }' "$ZEN_INI")"
+  [[ -n $path ]] && printf '%s\n' "$path"
+}
+if command -v zen-browser >/dev/null; then
+  if ! zen_profile >/dev/null; then
+    timeout 15 zen-browser --headless about:blank >/dev/null 2>&1 || true
+  fi
+  if profile="$(zen_profile)"; then
+    link "common/zen/user.js" ".config/zen/$profile/user.js"
+    link "common/zen/userChrome.css" ".config/zen/$profile/chrome/userChrome.css"
+  else
+    echo "skip    Zen theme: no Zen profile (open Zen once, then run install.sh again)"
+  fi
+fi
+
 # Load LS_COLORS (colored tab completion) from ~/.bashrc. Readline reads
 # LS_COLORS only once, when it starts, so the line must run before anything
 # that starts readline. On Omarchy that is its rc, so the line goes right
