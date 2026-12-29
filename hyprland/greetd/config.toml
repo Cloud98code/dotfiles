@@ -1,0 +1,9 @@
+# Login screen: tuigreet, a text prompt on the console, which starts Hyprland
+# through uwsm. bootstrap.sh copies this file to /etc/greetd/config.toml (the
+# greeter user can't read files in $HOME, so it isn't a symlink).
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --asterisks --theme 'border=darkgray;text=gray;prompt=white;time=gray;action=darkgray;button=white;input=white' --cmd 'uwsm start hyprland.desktop'"
+user = "greeter"

@@ -2,6 +2,8 @@
 # screenshots, fonts, theme assets. Replaces what Omarchy's shell does.
 
 hyprland
+greetd
+greetd-tuigreet           # login screen (config: hyprland/greetd/config.toml)
 uwsm
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk

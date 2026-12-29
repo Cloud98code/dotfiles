@@ -8,7 +8,7 @@
 #   1. packages/{base,desktop,cli,dev,apps}.txt with pacman (also upgrades
 #      the system: Arch doesn't support partial upgrades)
 #   2. yay, if missing, then packages/aur.txt
-#   3. services, docker group, firewall, mDNS host names
+#   3. services, docker group, firewall, login screen, mDNS host names
 #   4. dark mode and icon theme for GTK/Qt apps, Zen as the default browser
 #   5. Claude Code (official installer, updates itself)
 #   6. ./install.sh
@@ -113,6 +113,33 @@ else
   echo "set     mDNS host names in /etc/nsswitch.conf"
 fi
 
+step "login screen"
+# greetd + tuigreet. The greeter runs as its own user, so the config is
+# copied, not linked.
+if cmp -s "$REPO/hyprland/greetd/config.toml" /etc/greetd/config.toml; then
+  echo "ok      /etc/greetd/config.toml"
+else
+  sudo install -m644 "$REPO/hyprland/greetd/config.toml" /etc/greetd/config.toml
+  echo "set     /etc/greetd/config.toml"
+fi
+# Unlock the GNOME keyring with the login password.
+if grep -q pam_gnome_keyring /etc/pam.d/greetd; then
+  echo "ok      keyring unlocked at login"
+else
+  printf '%s\n' 'auth       optional     pam_gnome_keyring.so' \
+    'session    optional     pam_gnome_keyring.so auto_start' | sudo tee -a /etc/pam.d/greetd >/dev/null
+  echo "set     keyring unlocked at login (/etc/pam.d/greetd)"
+fi
+dm="$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)"
+if [[ $dm == */greetd.service ]]; then
+  echo "ok      greetd"
+elif [[ -n $dm ]]; then
+  echo "WARN    another login manager is enabled ($(basename "$dm")): disable it, then: sudo systemctl enable greetd"
+else
+  sudo systemctl enable greetd
+  echo "enable  greetd (starts at next boot)"
+fi
+
 # --- 4. look and defaults ----------------------------------------------------
 
 step "dark mode, icons, default browser"
@@ -150,4 +177,4 @@ step "dotfiles"
 "$REPO/install.sh"
 
 echo
-echo "Not done yet: the login screen (pending decision). Reboot when finished."
+echo "Reboot to start Hyprland from the login screen."
