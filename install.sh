@@ -225,6 +225,21 @@ for entry in "${OMARCHY_LINKS[@]}"; do
   link "${entry%%:*}" "${entry#*:}"
 done
 
+# yazi as the file picker, as on plain Hyprland (same portal config). Only
+# when yazi and its portal backend are installed: the config sends every
+# open/save dialog to that backend, so without it no dialog would open.
+if pacman -Q xdg-desktop-portal-termfilechooser >/dev/null 2>&1 && command -v yazi >/dev/null; then
+  portal_before="$(readlink "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" 2>/dev/null || true)"
+  link hyprland/xdg-desktop-portal/hyprland-portals.conf .config/xdg-desktop-portal/hyprland-portals.conf
+  link hyprland/xdg-desktop-portal-termfilechooser/config .config/xdg-desktop-portal-termfilechooser/config
+  # The portal reads its config at start: restart it the first time.
+  if [[ $portal_before != "$REPO/hyprland/xdg-desktop-portal/hyprland-portals.conf" ]]; then
+    systemctl --user try-restart xdg-desktop-portal.service 2>/dev/null || true
+  fi
+else
+  echo "skip    yazi file picker: install yazi and xdg-desktop-portal-termfilechooser (AUR), then run install.sh again"
+fi
+
 # Bar clock: "Mon Dec 28 18:31". shell.json also holds machine-specific bar
 # widgets, so it isn't symlinked; only the clock format is patched in place.
 SHELL_JSON="$HOME/.config/omarchy/shell.json"

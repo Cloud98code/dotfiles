@@ -67,3 +67,8 @@ hl.config({
 -- unfocused ones only barely let the wallpaper through. Use "1 1" for no
 -- transparency at all. (Browsers, video and games opt out of this tag.)
 o.window({ tag = "default-opacity" }, { opacity = "1 0.97" })
+
+-- File picker: open/save dialogs are yazi in a foot window titled "terminal
+-- filechooser" (see hyprland/xdg-desktop-portal-termfilechooser/config, linked
+-- by install.sh when yazi and its portal are installed). Float it, centered.
+o.window({ title = "^terminal filechooser$" }, { float = true, center = true, size = { 1100, 700 } })

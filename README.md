@@ -78,7 +78,8 @@ again is safe: everything already in place is skipped.
    Omarchy's rc when there is one (see [Tab-completion colors](#tab-completion-colors)).
    Without Omarchy it also adds the line that loads `common/bash/rc`.
 3. Links the Zen theme into Zen's profile (see [Zen](#zen-browser--commonzen-generated)).
-4. On Omarchy: sets the bar clock to `Mon Dec 28 18:31` (patches only that
+4. On Omarchy: links the yazi file picker when it is installed (see
+   [File picker](#file-picker)), sets the bar clock to `Mon Dec 28 18:31` (patches only that
    key in `~/.config/omarchy/shell.json`), turns off the idle screensaver (the
    screen still locks after the `idle.lock` timeout), applies the theme while
    keeping the current wallpaper, and reloads Hyprland. On plain Hyprland:
@@ -359,8 +360,28 @@ settings win:
 - Window opacity is `1` when focused and `0.97` when not (Omarchy's default is
   `0.985 / 0.96`). Change it to `"1 1"` for no transparency at all.
 
+It also floats the yazi file picker (below).
+
 This file replaces `~/.config/hypr/looknfeel.lua` entirely. Hardware-specific
 files (`monitors.lua`, `input.lua`, `bindings.lua`...) are not managed here.
+
+### File picker
+
+Open and save dialogs can be yazi in a floating foot window, as on plain
+Hyprland (the same files: `hyprland/xdg-desktop-portal/` and
+`hyprland/xdg-desktop-portal-termfilechooser/`). The dotfiles don't install
+programs on Omarchy, so this needs:
+
+```sh
+sudo pacman -S yazi
+yay -S xdg-desktop-portal-termfilechooser
+./install.sh
+```
+
+`install.sh` links the portal config only when both are installed: it sends
+every file dialog to that backend, so without it no dialog would open. Apps
+use it when they ask the desktop portal for a file (Zen does, through
+`user.js`); others keep their own dialog.
 
 ## Hyprland layer
 

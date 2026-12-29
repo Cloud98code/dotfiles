@@ -200,6 +200,13 @@ check_link omarchy/theme ".config/omarchy/themes/$THEME"
 check_link common/wallpapers ".config/omarchy/backgrounds/$THEME"
 check_link omarchy/hypr/looknfeel.lua .config/hypr/looknfeel.lua
 
+if pacman -Q xdg-desktop-portal-termfilechooser >/dev/null 2>&1 && command -v yazi >/dev/null; then
+  check_link hyprland/xdg-desktop-portal/hyprland-portals.conf .config/xdg-desktop-portal/hyprland-portals.conf
+  check_link hyprland/xdg-desktop-portal-termfilechooser/config .config/xdg-desktop-portal-termfilechooser/config
+else
+  info "yazi file picker not set up (needs yazi and xdg-desktop-portal-termfilechooser)"
+fi
+
 echo "== omarchy: theme"
 current="$(omarchy theme current 2>/dev/null)"
 if [[ $current == "Black Metal Burzum" ]]; then
