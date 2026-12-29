@@ -2,7 +2,8 @@
 # Edit the template or the palette and re-run ./generate.sh; don't edit this file.
 #
 # Fuzzel: the app launcher (SUPER + SPACE) and the pickers of the dot-*
-# scripts (system menu, clipboard, key bindings). Opaque, square, no icons.
+# scripts (system menu, clipboard, key bindings). Opaque, square, no icons;
+# the selected row is inverted.
 
 [main]
 font=monospace:size=12
@@ -24,9 +25,10 @@ prompt={{ dim_strip }}ff
 placeholder={{ dim_strip }}ff
 input={{ base05_strip }}ff
 match={{ base0B_strip }}ff
-selection={{ base02_strip }}ff
-selection-text={{ base05_strip }}ff
-selection-match={{ base0B_strip }}ff
+# The selected row is inverted (light background, black text) so it stands out.
+selection={{ base05_strip }}ff
+selection-text={{ base00_strip }}ff
+selection-match={{ base00_strip }}ff
 counter={{ dim_strip }}ff
 border={{ base05_strip }}ff
 

@@ -46,6 +46,7 @@ COMMON_LINKS=(
   "common/bash/inputrc:.inputrc"
   "common/bash/rc:.config/bash/rc"
   "common/starship/starship.toml:.config/starship.toml"
+  "common/yazi/theme.toml:.config/yazi/theme.toml"
 )
 HYPRLAND_LINKS=(
   "hyprland/hypr/hyprland.lua:.config/hypr/hyprland.lua"
@@ -58,6 +59,9 @@ HYPRLAND_LINKS=(
   "hyprland/mako/config:.config/mako/config"
   "hyprland/swayosd/style.css:.config/swayosd/style.css"
   "hyprland/fontconfig/fonts.conf:.config/fontconfig/fonts.conf"
+  "hyprland/foot/foot.ini:.config/foot/foot.ini"
+  "omarchy/theme/foot.ini:.config/foot/colors.ini"
+  "omarchy/theme/btop.theme:.config/btop/themes/current.theme"
   "hyprland/bin:.local/share/dotfiles/bin"
   "common/wallpapers:.local/share/dotfiles/wallpapers"
   "hyprland/uwsm/env:.config/uwsm/env"
@@ -161,6 +165,19 @@ if [[ $SYSTEM == hyprland ]]; then
   for entry in "${HYPRLAND_LINKS[@]}"; do
     link "${entry%%:*}" "${entry#*:}"
   done
+  # btop reads its theme name from btop.conf, which it writes itself:
+  # only that key is set (to the "current" theme linked above, as on Omarchy).
+  BTOP_CONF="$HOME/.config/btop/btop.conf"
+  if grep -qx 'color_theme = "current"' "$BTOP_CONF" 2>/dev/null; then
+    echo "ok      btop theme"
+  elif grep -q '^color_theme' "$BTOP_CONF" 2>/dev/null; then
+    sed -i 's/^color_theme = .*/color_theme = "current"/' "$BTOP_CONF"
+    echo "set     btop theme"
+  else
+    echo 'color_theme = "current"' >>"$BTOP_CONF"
+    echo "set     btop theme"
+  fi
+
   if $APPLY && command -v hyprctl >/dev/null && [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
     hyprctl reload >/dev/null
   fi
