@@ -22,7 +22,8 @@ On Omarchy:
 
 ```sh
 git clone <this-repo> ~/dotfiles
-~/dotfiles/install.sh
+~/dotfiles/install.sh       # the look only
+~/dotfiles/bootstrap.sh     # or: also the programs Omarchy doesn't ship
 ```
 
 On a new Arch-based system (installed with Hyprland, or with nothing but a
@@ -37,14 +38,22 @@ then reboot: the login screen starts Hyprland.
 
 | System | Script | Layers installed |
 |--------|--------|------------------|
-| Omarchy | `install.sh` | `common/` + `omarchy/` |
+| Omarchy | `install.sh`, or `bootstrap.sh` for the programs too | `common/` + `omarchy/` |
 | Arch, CachyOS... with Hyprland | `bootstrap.sh` (runs `install.sh`) | `common/` + `hyprland/` |
 | anything else | `install.sh` | `common/` only |
 
 ### `bootstrap.sh`
 
-Sets up a fresh system, then runs `install.sh`. It refuses to run on
-Omarchy (which installs its own programs) and as root.
+Sets up a fresh system, then runs `install.sh`. It refuses to run as root.
+
+On Omarchy, which sets up the desktop and the system itself, it only adds
+the programs from the lists that Omarchy doesn't ship: it skips
+`desktop.txt` (the desktop Omarchy's shell replaces) and the lines marked
+`[not on Omarchy]` (`quickshell-git`, `localsend-bin`: Omarchy has its own),
+and steps 2 to 6 below except the browser and folders. Updates go through
+`omarchy update` there (it also runs Omarchy's migrations), so the script
+stops if any are pending instead of upgrading the system. Omarchy's own
+apps you don't use (Chromium, Nautilus...) stay installed.
 
 1. Installs every package in `packages/*.txt` with pacman (`-Syu`: Arch
    doesn't support partial upgrades), then yay and `packages/aur.txt`.

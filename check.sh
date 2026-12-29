@@ -110,6 +110,17 @@ else
   ok "~/.bashrc loads ls-colors.sh early enough for readline"
 fi
 
+if command -v zen-browser >/dev/null; then
+  echo "== zen"
+  profile="$(awk -F= '/^\[Install/ { i = 1; next } /^\[/ { i = 0 } i && $1 == "Default" { print $2; exit }' "$HOME/.config/zen/profiles.ini" 2>/dev/null)"
+  if [[ -n $profile ]]; then
+    check_link common/zen/user.js ".config/zen/$profile/user.js"
+    check_link common/zen/userChrome.css ".config/zen/$profile/chrome/userChrome.css"
+  else
+    warn "no Zen profile yet: open Zen once, then run ./install.sh"
+  fi
+fi
+
 # --- hyprland ----------------------------------------------------------------
 
 if [[ ! -d $OMARCHY_PATH ]] && command -v Hyprland >/dev/null; then
@@ -160,17 +171,6 @@ if [[ ! -d $OMARCHY_PATH ]] && command -v Hyprland >/dev/null; then
     fi
   fi
   check_hyprland_live
-
-  if command -v zen-browser >/dev/null; then
-    echo "== hyprland: zen"
-    profile="$(awk -F= '/^\[Install/ { i = 1; next } /^\[/ { i = 0 } i && $1 == "Default" { print $2; exit }' "$HOME/.config/zen/profiles.ini" 2>/dev/null)"
-    if [[ -n $profile ]]; then
-      check_link common/zen/user.js ".config/zen/$profile/user.js"
-      check_link common/zen/userChrome.css ".config/zen/$profile/chrome/userChrome.css"
-    else
-      warn "no Zen profile yet: open Zen once, then run ./install.sh"
-    fi
-  fi
 
   exit $((FAILS > 0))
 fi

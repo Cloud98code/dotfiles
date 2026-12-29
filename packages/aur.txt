@@ -1,11 +1,10 @@
 # From the AUR, installed with yay (bootstrap installs yay first).
 
 zen-browser-bin           # themed from the palette
-visual-studio-code-bin
 spotify
 stremio-enhanced-bin
-localsend-bin
+localsend-bin             # [not on Omarchy] it has its own localsend
 ufw-docker
 tzupdate
-quickshell-git            # Wi-Fi and Bluetooth panels; built here to match the installed Qt (its pacman hook warns when a Qt update needs a rebuild: yay -S quickshell-git)
+quickshell-git            # [not on Omarchy] Wi-Fi and Bluetooth panels; built here to match the installed Qt (its pacman hook warns when a Qt update needs a rebuild: yay -S quickshell-git)
 xdg-desktop-portal-termfilechooser   # yazi as the file picker (open/save dialogs)

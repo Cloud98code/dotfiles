@@ -1,5 +1,6 @@
 # Hyprland and everything around it: bar, launcher, notifications, lock,
-# screenshots, fonts, theme assets. Replaces what Omarchy's shell does.
+# screenshots, fonts, theme assets. Replaces what Omarchy's shell does, so
+# bootstrap.sh skips this whole list on Omarchy.
 
 hyprland
 greetd
