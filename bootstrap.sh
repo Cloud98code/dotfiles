@@ -131,14 +131,21 @@ else
 fi
 
 step "login screen"
-# greetd + tuigreet. The greeter runs as its own user, so the config is
-# copied, not linked.
-if cmp -s "$REPO/hyprland/greetd/config.toml" /etc/greetd/config.toml; then
-  echo "ok      /etc/greetd/config.toml"
-else
-  sudo install -m644 "$REPO/hyprland/greetd/config.toml" /etc/greetd/config.toml
-  echo "set     /etc/greetd/config.toml"
-fi
+# greetd + tuigreet. These are system files read by root or the greeter
+# user, which can't read $HOME, so they're copied, not linked.
+system_file() {
+  local src="$REPO/$1" dst="$2"
+  if cmp -s "$src" "$dst"; then
+    echo "ok      $dst"
+  else
+    sudo install -Dm644 "$src" "$dst"
+    echo "set     $dst"
+  fi
+}
+system_file hyprland/greetd/config.toml /etc/greetd/config.toml
+system_file hyprland/greetd/greetd.service.conf /etc/systemd/system/greetd.service.d/tty.conf
+sudo systemctl daemon-reload
+system_file hyprland/greetd/quiet-console.conf /etc/sysctl.d/20-quiet-console.conf
 # Unlock the GNOME keyring with the login password.
 if grep -q pam_gnome_keyring /etc/pam.d/greetd; then
   echo "ok      keyring unlocked at login"
