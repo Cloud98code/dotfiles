@@ -1,0 +1,10 @@
+# From the AUR, installed with yay (bootstrap installs yay first).
+
+zen-browser-bin           # themed from the palette
+visual-studio-code-bin
+spotify
+stremio-enhanced-bin
+localsend-bin
+ufw-docker
+tzupdate
+xdg-desktop-portal-termfilechooser   # yazi as the file picker (open/save dialogs)

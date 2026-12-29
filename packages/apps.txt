@@ -1,0 +1,16 @@
+# Desktop applications.
+
+evince
+imv
+mpv
+mpv-mpris
+libreoffice-fresh
+obsidian
+xournalpp
+pinta
+obs-studio
+kdenlive
+gnome-disk-utility
+telegram-desktop
+moonlight-qt
+gnome-calculator

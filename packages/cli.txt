@@ -1,0 +1,32 @@
+# Terminal tools.
+
+git
+neovim
+tree-sitter-cli
+starship
+eza
+bat
+fd
+fzf
+ripgrep
+zoxide
+jq
+tmux
+btop
+fastfetch
+tldr
+dua-cli
+lazygit
+lazydocker
+inxi
+imagemagick
+yazi                      # file manager
+ffmpeg                    # yazi: video previews
+7zip                      # yazi: archive previews and extraction
+poppler                   # yazi: PDF previews
+resvg                     # yazi: SVG previews
+yt-dlp
+qrencode
+zbar
+socat
+inotify-tools

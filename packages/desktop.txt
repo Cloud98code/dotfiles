@@ -1,0 +1,46 @@
+# Hyprland and everything around it: bar, launcher, notifications, lock,
+# screenshots, fonts, theme assets. Replaces what Omarchy's shell does.
+
+hyprland
+uwsm
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+hyprpolkitagent
+hyprlock
+hypridle
+hyprsunset
+hyprpicker
+hyprland-guiutils
+qt6-wayland
+xdg-terminal-exec
+
+waybar
+fuzzel
+mako
+swaybg
+quickshell                # Wi-Fi and Bluetooth panels (ported from Omarchy)
+swayosd                   # volume/brightness pop-up (Omarchy's shell had one)
+
+grim
+slurp
+satty
+gpu-screen-recorder
+wl-clipboard
+cliphist                  # clipboard history (Omarchy's shell had one)
+wtype
+brightnessctl
+playerctl
+pamixer
+wiremix
+nwg-displays
+ddcutil                   # brightness of external monitors
+
+foot
+
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
+ttf-jetbrains-mono-nerd
+woff2-font-awesome
+
+gnome-themes-extra        # provides the HighContrast icon theme

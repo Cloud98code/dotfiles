@@ -1,0 +1,5 @@
+# Environment for the Hyprland session, read by uwsm at login.
+
+# Qt apps (Telegram, OBS, Kdenlive, Moonlight) follow the GTK theme, which
+# bootstrap.sh sets to dark.
+export QT_QPA_PLATFORMTHEME=gtk3

@@ -1,0 +1,10 @@
+# Development: toolchains, containers, cloud.
+
+clang                     # also provides clangd (Neovim LSP)
+llvm
+go
+gopls                     # Go LSP for Neovim
+docker
+docker-buildx
+docker-compose
+qemu-user-static-binfmt
