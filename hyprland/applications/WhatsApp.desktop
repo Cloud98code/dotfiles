@@ -4,5 +4,5 @@ Name=WhatsApp
 Exec=zen-browser --new-window https://web.whatsapp.com/
 Terminal=false
 Type=Application
-Icon=whatsapp
+Icon=zen-browser
 StartupNotify=true
