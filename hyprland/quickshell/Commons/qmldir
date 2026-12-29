@@ -1,0 +1,7 @@
+module qs.Commons
+# dotfiles: the singleton is ShellColor, not Color (Color.qml): since Qt 6.12
+# QtQuick has its own Color type, which wins over this one.
+singleton Border 1.0 Border.qml
+singleton ShellColor 1.0 Color.qml
+singleton Style 1.0 Style.qml
+singleton Util 1.0 Util.qml

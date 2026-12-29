@@ -17,6 +17,7 @@ inetutils
 whois
 
 networkmanager
+iw                        # Wi-Fi band in the network panel
 nss-mdns
 avahi
 ufw

@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
-# Open the Wi-Fi or Bluetooth panel (bar icons, SUPER + CTRL + W / B).
-# For now a terminal app in a floating window; the Quickshell panels ported
-# from Omarchy will replace them.
+# Open or close the Wi-Fi or Bluetooth panel (bar icons, SUPER + CTRL + W / B):
+# Omarchy's panels, run by the Quickshell config in hyprland/quickshell
+# (started with the session). Starts it first if it isn't running.
 #
 # Usage: dot-panel network | bluetooth
 
+set -euo pipefail
+
 case ${1:-} in
-  network) exec uwsm-app -- foot --app-id TUI.float -e nmtui ;;
-  bluetooth) exec uwsm-app -- foot --app-id TUI.float -e bluetoothctl ;;
+  network | bluetooth) ;;
   *) echo "usage: dot-panel network|bluetooth" >&2; exit 1 ;;
 esac
+
+if ! quickshell -c panels ipc show >/dev/null 2>&1; then
+  uwsm-app -- quickshell -c panels >/dev/null 2>&1 &
+  for _ in $(seq 20); do
+    sleep 0.1
+    quickshell -c panels ipc show >/dev/null 2>&1 && break
+  done
+fi
+exec quickshell -c panels ipc call "$1" toggle

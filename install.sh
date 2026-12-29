@@ -63,6 +63,7 @@ HYPRLAND_LINKS=(
   "omarchy/theme/foot.ini:.config/foot/colors.ini"
   "omarchy/theme/btop.theme:.config/btop/themes/current.theme"
   "hyprland/bin:.local/share/dotfiles/bin"
+  "hyprland/quickshell:.config/quickshell/panels"
   "common/wallpapers:.local/share/dotfiles/wallpapers"
   "hyprland/uwsm/env:.config/uwsm/env"
   "hyprland/xdg-desktop-portal/hyprland-portals.conf:.config/xdg-desktop-portal/hyprland-portals.conf"

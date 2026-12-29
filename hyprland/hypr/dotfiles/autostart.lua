@@ -10,6 +10,7 @@ hl.on("hyprland.start", function()
   hl.exec_cmd(o.launch("hypridle"))
   hl.exec_cmd(o.launch("hyprsunset --identity"))
   hl.exec_cmd(o.launch("swayosd-server"))
+  hl.exec_cmd(o.launch("quickshell -c panels"))
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
   hl.exec_cmd("dot-wallpaper restore")
 
