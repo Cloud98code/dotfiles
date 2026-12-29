@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Turn locking (and screen off) on idle on or off, by stopping hypridle.
+
+if pgrep -x hypridle >/dev/null; then
+  pkill -x hypridle
+  notify-send -t 2000 "Idle lock off" "The screen stays on and unlocked"
+else
+  uwsm-app -- hypridle >/dev/null 2>&1 &
+  notify-send -t 2000 "Idle lock on"
+fi

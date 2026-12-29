@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Wallpaper from ~/.local/share/dotfiles/wallpapers (the repo's
+# common/wallpapers), drawn by swaybg. The current one is remembered in
+# ~/.local/state/dotfiles/wallpaper.
+#
+# Usage: dot-wallpaper restore | next
+
+set -euo pipefail
+
+dir="$HOME/.local/share/dotfiles/wallpapers"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/wallpaper"
+mapfile -t images < <(find "$dir/" -maxdepth 1 -type f \( -name '*.jpg' -o -name '*.png' \) | sort)
+(( ${#images[@]} > 0 )) || { echo "dot-wallpaper: no images in $dir" >&2; exit 1; }
+
+current="$(cat "$state" 2>/dev/null || true)"
+case "${1:-restore}" in
+  restore) [[ -f $current ]] || current="${images[0]}" ;;
+  next)
+    next="${images[0]}"
+    for i in "${!images[@]}"; do
+      [[ ${images[$i]} == "$current" ]] && next="${images[$(( (i + 1) % ${#images[@]} ))]}"
+    done
+    current="$next"
+    ;;
+  *) echo "usage: dot-wallpaper restore|next" >&2; exit 1 ;;
+esac
+
+mkdir -p "$(dirname "$state")"
+printf '%s\n' "$current" >"$state"
+pkill -x swaybg || true
+uwsm-app -- swaybg -m fill -i "$current" >/dev/null 2>&1 &

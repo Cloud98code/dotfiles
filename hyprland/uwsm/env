@@ -1,5 +1,9 @@
 # Environment for the Hyprland session, read by uwsm at login.
 
+# The dot-* scripts used by key bindings (hyprland/bin) and ~/.local/bin
+# (claude and other user-installed tools).
+export PATH="$HOME/.local/share/dotfiles/bin:$HOME/.local/bin:$PATH"
+
 # Qt apps (Telegram, OBS, Kdenlive, Moonlight) follow the GTK theme, which
 # bootstrap.sh sets to dark.
 export QT_QPA_PLATFORMTHEME=gtk3

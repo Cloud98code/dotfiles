@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Hide notifications (mako's do-not-disturb mode) or show them again.
+
+if makoctl mode | grep -qx do-not-disturb; then
+  makoctl mode -r do-not-disturb >/dev/null
+  notify-send -t 2000 "Notifications on"
+else
+  notify-send -t 2000 "Notifications silenced"
+  sleep 2
+  makoctl mode -a do-not-disturb >/dev/null
+fi

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Every key binding that has a description, searchable; Enter runs nothing.
+
+set -euo pipefail
+
+# modmask bits: SHIFT 1, CTRL 4, ALT 8, SUPER 64. Hyprland reports keys bound
+# by keycode (bindings.lua: code:10-19 for the digits, code:20/21 for minus
+# and equal) with no name and keycode 0, so their key is read from the
+# description instead.
+hyprctl binds -j | jq -r '
+  .[]
+  | select(.description != "")
+  | .modmask as $m
+  | ([[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]]
+      | map(select(($m / .[0] | floor) % 2 == 1) | .[1])) as $mods
+  | (if .key != "" then .key
+     elif (.description | test("(workspace|group window) [0-9]+$"))
+       then .description | capture("(?<n>[0-9]+)$").n | tonumber % 10 | tostring
+     elif (.description | test("^(Expand window left|Shrink window up)")) then "minus"
+     elif (.description | test("^(Shrink window left|Expand window down)")) then "equal"
+     else "?" end) as $key
+  | "\($mods + [$key] | join(" + "))\t\(.description)"' |
+  column -t -s $'\t' |
+  fuzzel --dmenu --prompt 'keys  ' --width 80 >/dev/null || true

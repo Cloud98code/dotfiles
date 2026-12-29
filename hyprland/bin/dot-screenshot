@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Screenshot to ~/Pictures/Screenshots and the clipboard; the notification's
+# "Edit" action opens it in satty (annotate, then save or copy).
+#
+# Usage: dot-screenshot [region|screen]   (default: region, picked with slurp)
+
+set -euo pipefail
+
+dir="$(xdg-user-dir PICTURES)/Screenshots"
+file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+mkdir -p "$dir"
+
+case "${1:-region}" in
+  region)
+    geometry="$(slurp)" || exit 0 # Esc cancels
+    grim -g "$geometry" "$file"
+    ;;
+  screen)
+    output="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
+    grim -o "$output" "$file"
+    ;;
+  *)
+    echo "usage: dot-screenshot [region|screen]" >&2
+    exit 1
+    ;;
+esac
+
+wl-copy <"$file"
+action="$(notify-send -i "$file" -A edit=Edit "Screenshot copied" "${file/#$HOME/\~}" || true)"
+[[ $action == edit ]] && satty --filename "$file" --output-filename "$file"
+exit 0

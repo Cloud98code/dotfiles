@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Start recording the focused monitor to ~/Videos, or stop the recording in
+# progress. Sound: whatever is playing (not the microphone).
+
+set -euo pipefail
+
+if pgrep -x gpu-screen-recorder >/dev/null; then
+  pkill -INT -x gpu-screen-recorder
+  notify-send "Recording saved" "$(xdg-user-dir VIDEOS)"
+  exit 0
+fi
+
+dir="$(xdg-user-dir VIDEOS)"
+mkdir -p "$dir"
+output="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
+notify-send -t 2000 "Recording $output" "ALT + PRINT stops it"
+exec gpu-screen-recorder -w "$output" -f 60 -a default_output \
+  -o "$dir/recording_$(date +%Y-%m-%d_%H-%M-%S).mp4"

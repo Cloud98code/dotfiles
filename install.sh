@@ -3,12 +3,13 @@
 # Install these dotfiles.
 #
 # The repo has layers:
-#   common/    portable: Neovim, prompt, eza, bash colors, wallpapers
-#   omarchy/   Omarchy only: theme, window look on top of Omarchy's defaults
+#   common/     portable: Neovim, prompt, eza, bash, wallpapers
+#   omarchy/    Omarchy only: theme, window look on top of Omarchy's defaults
+#   hyprland/   Hyprland without Omarchy (Arch, CachyOS): the whole desktop
 #
-# common/ is always installed; omarchy/ only when Omarchy is detected. A layer
-# for plain Hyprland (Arch, CachyOS) is planned; until then, other systems get
-# common/ only.
+# common/ is always installed, plus omarchy/ on Omarchy or hyprland/ where
+# Hyprland is installed without it. On a new machine, run bootstrap.sh
+# instead: it installs the programs first, then runs this script.
 #
 # Every managed file is symlinked from the repo into $HOME, so editing a file
 # here (or `git pull`) changes the live config. Anything that would be
@@ -28,6 +29,8 @@ APPLY=true
 
 if [[ -d ${OMARCHY_PATH:-/usr/share/omarchy} ]] && command -v omarchy >/dev/null; then
   SYSTEM=omarchy
+elif command -v Hyprland >/dev/null; then
+  SYSTEM=hyprland
 else
   SYSTEM=other
 fi
@@ -41,7 +44,19 @@ COMMON_LINKS=(
   "common/eza/theme.yml:.config/eza/theme.yml"
   "common/bash/ls-colors.sh:.config/bash/ls-colors.sh"
   "common/bash/inputrc:.inputrc"
+  "common/bash/rc:.config/bash/rc"
   "common/starship/starship.toml:.config/starship.toml"
+)
+HYPRLAND_LINKS=(
+  "hyprland/hypr/hyprland.lua:.config/hypr/hyprland.lua"
+  "hyprland/hypr/dotfiles:.config/hypr/dotfiles"
+  "hyprland/bin:.local/share/dotfiles/bin"
+  "common/wallpapers:.local/share/dotfiles/wallpapers"
+  "hyprland/uwsm/env:.config/uwsm/env"
+  "hyprland/xdg-desktop-portal/hyprland-portals.conf:.config/xdg-desktop-portal/hyprland-portals.conf"
+  "hyprland/xdg-desktop-portal-termfilechooser/config:.config/xdg-desktop-portal-termfilechooser/config"
+  "hyprland/applications/WhatsApp.desktop:.local/share/applications/WhatsApp.desktop"
+  "hyprland/applications/YouTube.desktop:.local/share/applications/YouTube.desktop"
 )
 OMARCHY_LINKS=(
   "omarchy/theme:.config/omarchy/themes/$THEME"
@@ -116,10 +131,40 @@ else
   echo "set     ~/.bashrc loads ls-colors.sh"
 fi
 
+# Without Omarchy, its bash setup (prompt, zoxide, aliases...) is missing:
+# load common/bash/rc, after the ls-colors.sh line (rc starts readline).
+if [[ $SYSTEM != omarchy ]]; then
+  RC_LINE='[[ -r ~/.config/bash/rc ]] && source ~/.config/bash/rc'
+  RC_COMMENT='# dotfiles: prompt, aliases, completion (must come after ls-colors.sh)'
+  if grep -A2 -xF "$BASHRC_LINE" "$BASHRC" | grep -qxF "$RC_LINE"; then
+    echo "ok      ~/.bashrc loads bash/rc"
+  else
+    tmp="$(mktemp)"
+    grep -vxF -e "$RC_LINE" -e "$RC_COMMENT" "$BASHRC" >"$tmp" || true
+    printf '%s\n' "$RC_COMMENT" "$RC_LINE" >>"$tmp"
+    cat "$tmp" >"$BASHRC" && rm "$tmp"
+    echo "set     ~/.bashrc loads bash/rc"
+  fi
+fi
+
+# --- hyprland ----------------------------------------------------------------
+
+if [[ $SYSTEM == hyprland ]]; then
+  for entry in "${HYPRLAND_LINKS[@]}"; do
+    link "${entry%%:*}" "${entry#*:}"
+  done
+  if $APPLY && command -v hyprctl >/dev/null && [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    hyprctl reload >/dev/null
+  fi
+  echo
+  echo "Open Neovim once to download its plugins; log out and back in to start the session with the new config."
+  exit 0
+fi
+
 # --- omarchy -----------------------------------------------------------------
 
 if [[ $SYSTEM != omarchy ]]; then
-  echo "Omarchy not found: installed common/ only (the plain-Hyprland layer is not written yet)."
+  echo "No Omarchy or Hyprland found: installed common/ only."
   exit 0
 fi
 

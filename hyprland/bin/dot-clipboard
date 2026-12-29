@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Pick an entry from the clipboard history (cliphist) and copy it again.
+
+set -euo pipefail
+
+entry="$(cliphist list | fuzzel --dmenu --prompt 'clipboard  ')" || exit 0
+cliphist decode <<<"$entry" | wl-copy

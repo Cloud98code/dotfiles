@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Lock, suspend, log out, reboot or shut down.
+
+set -euo pipefail
+
+choice="$(printf '%s\n' Lock Suspend 'Log out' Reboot 'Shut down' |
+  fuzzel --dmenu --prompt 'system  ' --lines 5)" || exit 0
+
+case $choice in
+  Lock) loginctl lock-session ;;
+  Suspend) systemctl suspend ;;
+  'Log out') uwsm stop ;;
+  Reboot) systemctl reboot ;;
+  'Shut down') systemctl poweroff ;;
+esac
