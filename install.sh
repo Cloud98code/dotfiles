@@ -208,6 +208,8 @@ if [[ $SYSTEM == hyprland ]]; then
     hyprctl reload >/dev/null
   fi
   echo
+  "$REPO/check.sh" || true
+  echo
   echo "Open Neovim once to download its plugins; log out and back in to start the session with the new config."
   exit 0
 fi

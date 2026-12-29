@@ -39,6 +39,37 @@ check_link() {
   fi
 }
 
+# Live Hyprland options: opt prints one, expect compares it.
+opt() { hyprctl getoption "$1" -j 2>/dev/null | jq -r 'del(.option, .set) | to_entries[0].value | tostring'; }
+expect() {
+  local value
+  value="$(opt "$1")"
+  # Compare numerically when both are numbers (Hyprland prints 0.500000).
+  if [[ $value == "$2" ]] || awk -v a="$value" -v b="$2" 'BEGIN { exit !(a ~ /^[0-9.]+$/ && b ~ /^[0-9.]+$/ && a + 0 == b + 0) }'; then
+    ok "$1 = $2"
+  else
+    fail "$1 is \"$value\", expected \"$2\""
+  fi
+}
+
+# The look both Hyprland layers set (omarchy/hypr/looknfeel.lua,
+# hyprland/hypr/dotfiles/looknfeel.lua).
+check_hyprland_live() {
+  if ! command -v hyprctl >/dev/null || [[ -z ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    info "not inside Hyprland: skipping live option checks"
+    return
+  fi
+  local errors
+  errors="$(hyprctl configerrors 2>/dev/null)"
+  if [[ -z ${errors//[[:space:]]/} || $errors == "no errors" ]]; then ok "no Hyprland config errors"; else fail "Hyprland config errors: $errors"; fi
+  expect decoration:rounding 0
+  expect animations:enabled false
+  expect decoration:blur:enabled false
+  expect general:gaps_in "0 0 0 0"
+  expect general:gaps_out "0 0 0 0"
+  expect scrolling:column_width 0.5
+}
+
 # --- common ------------------------------------------------------------------
 
 echo "== repo"
@@ -60,17 +91,13 @@ else
 fi
 
 echo "== common"
-check_link common/nvim/plugin/colorscheme.lua .config/nvim/plugin/colorscheme.lua
-check_link common/nvim/plugin/editor.lua .config/nvim/plugin/editor.lua
-check_link common/nvim/plugin/render-markdown.lua .config/nvim/plugin/render-markdown.lua
-check_link common/nvim/nvim-pack-lock.json .config/nvim/nvim-pack-lock.json
+# The same list install.sh links (COMMON_LINKS), read from it.
+while IFS= read -r entry; do
+  check_link "${entry%%:*}" "${entry#*:}"
+done < <(sed -n '/^COMMON_LINKS=(/,/^)/{s/^ *"\(.*\)"$/\1/p}' "$REPO/install.sh")
 for f in init.lua init.vim; do
   [[ -e $HOME/.config/nvim/$f ]] && fail "~/.config/nvim/$f exists and loads on top of the plugin/ files (run ./install.sh)"
 done
-check_link common/eza/theme.yml .config/eza/theme.yml
-check_link common/bash/ls-colors.sh .config/bash/ls-colors.sh
-check_link common/bash/inputrc .inputrc
-check_link common/starship/starship.toml .config/starship.toml
 
 BASHRC_LINE='[[ -r ~/.config/bash/ls-colors.sh ]] && source ~/.config/bash/ls-colors.sh'
 OMARCHY_RC_LINE='source "$OMARCHY_PATH/default/bash/rc"'
@@ -81,6 +108,71 @@ elif grep -qxF "$OMARCHY_RC_LINE" "$HOME/.bashrc" &&
   fail "~/.bashrc loads ls-colors.sh after the Omarchy rc: completion colors won't apply (run ./install.sh)"
 else
   ok "~/.bashrc loads ls-colors.sh early enough for readline"
+fi
+
+# --- hyprland ----------------------------------------------------------------
+
+if [[ ! -d $OMARCHY_PATH ]] && command -v Hyprland >/dev/null; then
+  echo "== hyprland: links"
+  # The same list install.sh links (HYPRLAND_LINKS), read from it.
+  while IFS= read -r entry; do
+    check_link "${entry%%:*}" "${entry#*:}"
+  done < <(sed -n '/^HYPRLAND_LINKS=(/,/^)/{s/^ *"\(.*\)"$/\1/p}' "$REPO/install.sh")
+  RC_LINE='[[ -r ~/.config/bash/rc ]] && source ~/.config/bash/rc'
+  if grep -A2 -xF "$BASHRC_LINE" "$HOME/.bashrc" 2>/dev/null | grep -qxF "$RC_LINE"; then
+    ok "~/.bashrc loads bash/rc after ls-colors.sh"
+  else
+    fail "~/.bashrc does not load bash/rc after ls-colors.sh (run ./install.sh)"
+  fi
+
+  echo "== hyprland: packages"
+  missing=""
+  for list in "$REPO"/packages/*.txt; do
+    for pkg in $(sed 's/#.*//' "$list"); do
+      pacman -Q "$pkg" >/dev/null 2>&1 || missing+=" $pkg"
+    done
+  done
+  if [[ -z $missing ]]; then ok "every package in packages/ is installed"; else warn "not installed (run ./bootstrap.sh):$missing"; fi
+
+  # Quickshell uses Qt's private APIs; a Qt update needs a rebuild.
+  if command -v quickshell >/dev/null; then
+    compat="$(quickshell --private-check-compat 2>&1)"
+    if [[ -z $compat ]]; then ok "Quickshell matches the installed Qt"; else fail "Quickshell needs a rebuild after a Qt update: yay -S quickshell-git"; fi
+  fi
+
+  echo "== hyprland: services"
+  services=(NetworkManager bluetooth cups docker avahi-daemon power-profiles-daemon ufw greetd)
+  grep -q GenuineIntel /proc/cpuinfo && services+=(thermald)
+  for service in "${services[@]}"; do
+    if systemctl is-enabled --quiet "$service" 2>/dev/null; then ok "$service enabled"; else fail "$service not enabled (run ./bootstrap.sh)"; fi
+  done
+
+  echo "== hyprland: session"
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    for program in waybar mako hypridle hyprsunset swayosd-server swaybg; do
+      if pgrep -x "$program" >/dev/null; then ok "$program running"; else warn "$program not running (started by hyprland/hypr/dotfiles/autostart.lua)"; fi
+    done
+    targets="$(quickshell -c panels ipc show 2>/dev/null)"
+    if [[ $targets == *"target network"* && $targets == *"target bluetooth"* ]]; then
+      ok "Wi-Fi and Bluetooth panels running"
+    else
+      warn "Wi-Fi and Bluetooth panels not running (quickshell -c panels; dot-panel starts them too)"
+    fi
+  fi
+  check_hyprland_live
+
+  if command -v zen-browser >/dev/null; then
+    echo "== hyprland: zen"
+    profile="$(awk -F= '/^\[Install/ { i = 1; next } /^\[/ { i = 0 } i && $1 == "Default" { print $2; exit }' "$HOME/.config/zen/profiles.ini" 2>/dev/null)"
+    if [[ -n $profile ]]; then
+      check_link common/zen/user.js ".config/zen/$profile/user.js"
+      check_link common/zen/userChrome.css ".config/zen/$profile/chrome/userChrome.css"
+    else
+      warn "no Zen profile yet: open Zen once, then run ./install.sh"
+    fi
+  fi
+
+  exit $((FAILS > 0))
 fi
 
 # --- omarchy -----------------------------------------------------------------
@@ -179,30 +271,7 @@ check_include "$HOME/.config/kitty/kitty.conf" 'include .*omarchy/current/theme/
 check_include "$HOME/.config/ghostty/config" 'omarchy/current/theme/ghostty\.conf' ghostty
 
 echo "== omarchy: hyprland"
-if command -v hyprctl >/dev/null && [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-  errors="$(hyprctl configerrors 2>/dev/null)"
-  if [[ -z $errors || $errors == "no errors" ]]; then ok "no Hyprland config errors"; else fail "Hyprland config errors: $errors"; fi
-
-  opt() { hyprctl getoption "$1" -j 2>/dev/null | jq -r 'del(.option, .set) | to_entries[0].value | tostring'; }
-  expect() {
-    local value
-    value="$(opt "$1")"
-    # Compare numerically when both are numbers (Hyprland prints 0.500000).
-    if [[ $value == "$2" ]] || awk -v a="$value" -v b="$2" 'BEGIN { exit !(a ~ /^[0-9.]+$/ && b ~ /^[0-9.]+$/ && a + 0 == b + 0) }'; then
-      ok "$1 = $2"
-    else
-      fail "$1 is \"$value\", expected \"$2\""
-    fi
-  }
-  expect decoration:rounding 0
-  expect animations:enabled false
-  expect decoration:blur:enabled false
-  expect general:gaps_in "0 0 0 0"
-  expect general:gaps_out "0 0 0 0"
-  expect scrolling:column_width 0.5
-else
-  info "not inside Hyprland: skipping live option checks"
-fi
+check_hyprland_live
 
 # looknfeel.lua overrides Omarchy's opacity rule through Omarchy's helper
 # and tag; if either disappears, that override silently stops mattering.
