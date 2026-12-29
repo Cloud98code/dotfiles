@@ -14,8 +14,8 @@ background {
   # dot-wallpaper keeps this link pointing at the current wallpaper.
   path = ~/.local/state/dotfiles/wallpaper.current
   color = rgb({{ base00_strip }})
-  blur_passes = 3
-  blur_size = 8
+  blur_passes = 2
+  blur_size = 4
   brightness = 0.7
 }
 
