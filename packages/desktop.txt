@@ -20,7 +20,6 @@ waybar
 fuzzel
 mako
 swaybg
-quickshell                # Wi-Fi and Bluetooth panels (ported from Omarchy)
 swayosd                   # volume/brightness pop-up (Omarchy's shell had one)
 
 grim

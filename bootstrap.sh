@@ -40,6 +40,18 @@ packages() { sed 's/#.*//' "$REPO/packages/$1.txt" | xargs; }
 
 step() { printf '\n== %s\n' "$*"; }
 
+# Copy a repo file to a system path. System files are read by root or other
+# users (greetd's greeter can't read $HOME), so they're copied, not linked.
+system_file() {
+  local src="$REPO/$1" dst="$2"
+  if cmp -s "$src" "$dst"; then
+    echo "ok      $dst"
+  else
+    sudo install -Dm644 "$src" "$dst"
+    echo "set     $dst"
+  fi
+}
+
 # --- 1. packages -------------------------------------------------------------
 
 step "packages"
@@ -100,14 +112,23 @@ fi
 
 step "firewall"
 # Same rules as Omarchy: nothing in except LocalSend and DNS from docker
-# containers to the host; ufw-docker stops docker from bypassing ufw. These
-# commands only write ufw's config; the firewall comes up at the next boot.
-sudo ufw default deny incoming >/dev/null
-sudo ufw default allow outgoing >/dev/null
-sudo ufw allow 53317/udp >/dev/null
-sudo ufw allow 53317/tcp >/dev/null
-sudo ufw allow in proto udp from 172.16.0.0/12 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
-sudo ufw allow in proto udp from 192.168.0.0/16 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
+# containers to the host; ufw-docker stops docker from bypassing ufw. Only
+# ufw's config is written (an active ufw reloads on every change, so rules
+# already there are skipped); the firewall comes up at the next boot.
+grep -qx 'DEFAULT_INPUT_POLICY="DROP"' /etc/default/ufw || sudo ufw default deny incoming >/dev/null
+grep -qx 'DEFAULT_OUTPUT_POLICY="ACCEPT"' /etc/default/ufw || sudo ufw default allow outgoing >/dev/null
+# Written the way `ufw show added` prints them, so they can be compared.
+ufw_rules=(
+  "allow 53317/udp"
+  "allow 53317/tcp"
+  "allow from 172.16.0.0/12 to 172.17.0.1 port 53 proto udp comment allow-docker-dns"
+  "allow from 192.168.0.0/16 to 172.17.0.1 port 53 proto udp comment allow-docker-dns"
+)
+added="$(sudo ufw show added | tr -d "'")"
+for rule in "${ufw_rules[@]}"; do
+  # shellcheck disable=SC2086  # the rule is split into ufw's arguments
+  grep -qxF "ufw $rule" <<<"$added" || sudo ufw $rule >/dev/null
+done
 sudo sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
 # ufw-docker refuses to run unless ufw is active. As Omarchy's installer
 # does, run a copy whose PATH finds a stand-in ufw that reports "active";
@@ -131,17 +152,7 @@ else
 fi
 
 step "login screen"
-# greetd + tuigreet. These are system files read by root or the greeter
-# user, which can't read $HOME, so they're copied, not linked.
-system_file() {
-  local src="$REPO/$1" dst="$2"
-  if cmp -s "$src" "$dst"; then
-    echo "ok      $dst"
-  else
-    sudo install -Dm644 "$src" "$dst"
-    echo "set     $dst"
-  fi
-}
+# greetd + tuigreet.
 system_file hyprland/greetd/config.toml /etc/greetd/config.toml
 system_file hyprland/greetd/greetd.service.conf /etc/systemd/system/greetd.service.d/tty.conf
 sudo systemctl daemon-reload

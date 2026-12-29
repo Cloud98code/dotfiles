@@ -7,4 +7,5 @@ stremio-enhanced-bin
 localsend-bin
 ufw-docker
 tzupdate
+quickshell-git            # Wi-Fi and Bluetooth panels; built here to match the installed Qt (its pacman hook warns when a Qt update needs a rebuild: yay -S quickshell-git)
 xdg-desktop-portal-termfilechooser   # yazi as the file picker (open/save dialogs)
