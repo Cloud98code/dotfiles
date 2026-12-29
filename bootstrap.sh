@@ -50,6 +50,15 @@ sudo pacman -Syu --needed $(packages base) $(packages desktop) $(packages cli) \
 # --- 2. AUR ------------------------------------------------------------------
 
 step "AUR"
+# Don't build a -debug package next to every AUR package.
+MAKEPKG_CONF="$HOME/.config/pacman/makepkg.conf"
+if grep -qxF 'OPTIONS+=(!debug)' "$MAKEPKG_CONF" 2>/dev/null; then
+  echo "ok      makepkg: no debug packages"
+else
+  mkdir -p "$(dirname "$MAKEPKG_CONF")"
+  echo 'OPTIONS+=(!debug)' >>"$MAKEPKG_CONF"
+  echo "set     makepkg: no debug packages ($MAKEPKG_CONF)"
+fi
 if ! command -v yay >/dev/null; then
   tmp="$(mktemp -d)"
   git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$tmp/yay-bin"
@@ -62,19 +71,17 @@ yay -S --needed $(packages aur)
 # --- 3. system ---------------------------------------------------------------
 
 step "services"
-services=(NetworkManager bluetooth cups docker avahi-daemon power-profiles-daemon)
+# Only enabled, not started: they start at the reboot that ends the setup.
+# Starting them now can fail (step 1 may have installed a new kernel, so the
+# running one has no modules left on disk) or drop the network
+# (NetworkManager next to another network service).
+services=(NetworkManager bluetooth cups docker avahi-daemon power-profiles-daemon ufw)
 grep -q GenuineIntel /proc/cpuinfo && services+=(thermald)
 for s in "${services[@]}"; do
   if systemctl is-enabled --quiet "$s" 2>/dev/null; then
     echo "ok      $s"
   else
-    # NetworkManager is only enabled, not started: starting it next to
-    # another network service would drop the connection mid-install.
-    if [[ $s == NetworkManager ]]; then
-      sudo systemctl enable "$s"
-    else
-      sudo systemctl enable --now "$s"
-    fi
+    sudo systemctl enable --quiet "$s"
     echo "enable  $s"
   fi
 done
@@ -93,17 +100,27 @@ fi
 
 step "firewall"
 # Same rules as Omarchy: nothing in except LocalSend and DNS from docker
-# containers to the host; ufw-docker stops docker from bypassing ufw.
+# containers to the host; ufw-docker stops docker from bypassing ufw. These
+# commands only write ufw's config; the firewall comes up at the next boot.
 sudo ufw default deny incoming >/dev/null
 sudo ufw default allow outgoing >/dev/null
 sudo ufw allow 53317/udp >/dev/null
 sudo ufw allow 53317/tcp >/dev/null
 sudo ufw allow in proto udp from 172.16.0.0/12 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
 sudo ufw allow in proto udp from 192.168.0.0/16 to 172.17.0.1 port 53 comment 'allow-docker-dns' >/dev/null
-sudo ufw --force enable >/dev/null
-sudo systemctl enable --now ufw >/dev/null 2>&1
-sudo ufw-docker install >/dev/null
-echo "ok      ufw on: deny incoming, allow LocalSend and docker DNS, ufw-docker rules"
+sudo sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+# ufw-docker refuses to run unless ufw is active. As Omarchy's installer
+# does, run a copy whose PATH finds a stand-in ufw that reports "active";
+# ufw-docker only edits /etc/ufw/after.rules (when its block is missing).
+shim="$(mktemp -d)"
+printf '%s\n' '#!/bin/bash' \
+  'if [[ ${1:-} == status ]]; then echo "Status: active"; exit 0; fi' \
+  'exec /usr/bin/ufw "$@"' >"$shim/ufw"
+sed "0,/^PATH=/s#^PATH=.*#PATH=\"$shim:/usr/bin:/usr/sbin\"#" "$(command -v ufw-docker)" >"$shim/ufw-docker"
+chmod 755 "$shim/ufw" "$shim/ufw-docker"
+sudo "$shim/ufw-docker" install >/dev/null
+rm -rf "$shim"
+echo "ok      ufw: deny incoming, allow LocalSend and docker DNS, ufw-docker rules"
 
 # Resolve .local names (printers, other machines) through avahi.
 if grep -q '^hosts:.*mdns_minimal' /etc/nsswitch.conf; then
@@ -136,8 +153,8 @@ if [[ $dm == */greetd.service ]]; then
 elif [[ -n $dm ]]; then
   echo "WARN    another login manager is enabled ($(basename "$dm")): disable it, then: sudo systemctl enable greetd"
 else
-  sudo systemctl enable greetd
-  echo "enable  greetd (starts at next boot)"
+  sudo systemctl enable --quiet greetd
+  echo "enable  greetd"
 fi
 
 # --- 4. look and defaults ----------------------------------------------------
