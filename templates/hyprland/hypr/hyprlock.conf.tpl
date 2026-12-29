@@ -16,7 +16,7 @@ background {
   color = rgb({{ base00_strip }})
   blur_passes = 3
   blur_size = 8
-  brightness = 0.4
+  brightness = 0.7
 }
 
 label {
