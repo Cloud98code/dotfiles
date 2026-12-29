@@ -1,9 +1,19 @@
 #!/usr/bin/env bash
 # Night light on (warm, 4000 K) or off, through the running hyprsunset.
+# `dot-toggle-nightlight status` prints the bar icon (Waybar JSON) instead.
 
 set -euo pipefail
 
 temperature="$(hyprctl hyprsunset temperature 2>/dev/null | tr -dc '0-9')"
+if [[ ${1:-} == status ]]; then
+  if [[ -n $temperature && $temperature -lt 6000 ]]; then
+    echo '{"text": "󰖔", "tooltip": "Night light on", "class": "on"}'
+  else
+    echo '{"text": "󰖨", "tooltip": "Night light off", "class": "off"}'
+  fi
+  exit 0
+fi
+
 if [[ -z $temperature || $temperature -ge 6000 ]]; then
   hyprctl hyprsunset temperature 4000 >/dev/null
   notify-send -t 2000 "Night light on"

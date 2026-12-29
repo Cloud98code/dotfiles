@@ -30,10 +30,10 @@ o.bind("SUPER + CTRL + V", "Clipboard history", "dot-clipboard")
 o.bind("SUPER + CTRL + SPACE", "Next wallpaper", "dot-wallpaper next")
 o.bind("SUPER + SHIFT + SPACE", "Toggle top bar", "pkill -SIGUSR1 waybar")
 
--- Panels: Wi-Fi and Bluetooth come with the Quickshell port; until then, TUIs.
+-- Panels (the bar icons open the same ones).
 o.bind("SUPER + CTRL + A", "Audio", o.tui("wiremix"))
-o.bind("SUPER + CTRL + W", "Network", o.tui("nmtui"))
-o.bind("SUPER + CTRL + B", "Bluetooth", o.tui("bluetoothctl"))
+o.bind("SUPER + CTRL + W", "Network", "dot-panel network")
+o.bind("SUPER + CTRL + B", "Bluetooth", "dot-panel bluetooth")
 o.bind("SUPER + CTRL + D", "Displays", o.launch("nwg-displays"))
 o.bind("SUPER + CTRL + T", "Activity", o.tui("btop"))
 

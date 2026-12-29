@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Open the Wi-Fi or Bluetooth panel (bar icons, SUPER + CTRL + W / B).
+# For now a terminal app in a floating window; the Quickshell panels ported
+# from Omarchy will replace them.
+#
+# Usage: dot-panel network | bluetooth
+
+case ${1:-} in
+  network) exec uwsm-app -- foot --app-id TUI.float -e nmtui ;;
+  bluetooth) exec uwsm-app -- foot --app-id TUI.float -e bluetoothctl ;;
+  *) echo "usage: dot-panel network|bluetooth" >&2; exit 1 ;;
+esac

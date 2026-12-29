@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Wallpaper from ~/.local/share/dotfiles/wallpapers (the repo's
 # common/wallpapers), drawn by swaybg. The current one is remembered in
-# ~/.local/state/dotfiles/wallpaper.
+# ~/.local/state/dotfiles/wallpaper, and wallpaper.current next to it links
+# to the image (the lock screen shows it).
 #
 # Usage: dot-wallpaper restore | next
 
@@ -27,5 +28,6 @@ esac
 
 mkdir -p "$(dirname "$state")"
 printf '%s\n' "$current" >"$state"
+ln -sfn "$current" "$state.current"
 pkill -x swaybg || true
 uwsm-app -- swaybg -m fill -i "$current" >/dev/null 2>&1 &
