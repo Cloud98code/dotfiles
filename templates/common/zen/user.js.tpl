@@ -14,6 +14,10 @@ user_pref("zen.theme.acrylic-urlbar", false);
 user_pref("zen.widget.linux.transparency", false);
 user_pref("ui.prefersReducedMotion", 1);
 
+// Layout: "multiple toolbars", the address bar and navigation buttons in a
+// toolbar above the page, the tabs in the sidebar.
+user_pref("zen.view.use-single-toolbar", false);
+
 // Dark, with the palette's foreground grey as the accent.
 user_pref("zen.view.window.scheme", 0);
 user_pref("zen.theme.accent-color", "{{ base05 }}");
